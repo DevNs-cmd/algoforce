@@ -49,42 +49,129 @@ const FolderTabEar = () => (
 )
 
 const FloatingConsultingCard = ({ compact = false }) => (
-  <div className="relative select-none">
-    {/* Layered offset cream-ivory paper sheet behind */}
+  <div
+    className="relative select-none"
+    style={{ perspective: '900px' }}
+  >
+    {/* Deep angled cast shadow on the canvas underneath the lifted bottom-left & right edges */}
     <div
-      className="hidden sm:block absolute inset-0 rounded-[20px] bg-[#FAFBFD] border border-[#e3e8f0] translate-x-2 translate-y-2 rotate-[3.5deg] shadow-sm"
+      className="pointer-events-none absolute -bottom-3 -left-1 right-2 h-10 rounded-[50%] bg-[#0A2A43]/25 blur-[10px] -rotate-[2.5deg]"
+      aria-hidden="true"
+    />
+    <div
+      className="pointer-events-none absolute -bottom-1.5 -left-2 w-24 h-8 rounded-full bg-[#0A2A43]/30 blur-[8px] -rotate-[12deg]"
       aria-hidden="true"
     />
 
-    {/* Main editorial white note card */}
-    <div className="relative h-full rounded-[20px] bg-white border border-[#e2e8f0] p-4 sm:p-5 saas-paper-shadow transition-shadow duration-300 text-left">
-      {/* Subtle pushpin accent on desktop/tablet */}
-      <div className="hidden sm:flex justify-center -mt-7 mb-2.5" aria-hidden="true">
-        <span className="w-3.5 h-3.5 rounded-full saas-pin ring-2 ring-white" />
+    {/* Layered 3D pad sheets underneath */}
+    <div
+      className="hidden sm:block absolute inset-0 rounded-[4px] bg-[#EFE274] border border-[#D8C858] translate-x-2.5 translate-y-2.5 rotate-[3.8deg] shadow-[0_8px_16px_-6px_rgba(10,42,67,0.18)]"
+      aria-hidden="true"
+    />
+    <div
+      className="hidden sm:block absolute inset-0 rounded-[4px] bg-[#FAF094] border border-[#E2D364] translate-x-1 translate-y-1.5 rotate-[1.6deg] shadow-sm"
+      aria-hidden="true"
+    />
+
+    {/* Main 3D tilted sticky note body */}
+    <div
+      className="relative h-full rounded-t-[4px] rounded-br-[5px] rounded-bl-[28px] border border-[#E1D162] border-b-[2px] border-b-[#CFC04E] p-4 sm:p-5 pb-7 shadow-[0_18px_32px_-12px_rgba(10,42,67,0.28),0_6px_12px_-4px_rgba(10,42,67,0.14),inset_0_1px_0_rgba(255,253,224,0.85)] transition-transform duration-300 text-left overflow-visible"
+      style={{
+        transform: compact ? undefined : 'rotateX(5deg) rotateY(7deg)',
+        transformStyle: 'preserve-3d',
+        background:
+          'radial-gradient(120% 90% at 20% 15%, #FFF8B8 0%, #F9EE8B 48%, #F2E274 88%, #EAD864 100%)',
+      }}
+    >
+      {/* Subtle matte paper grain texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.045] rounded-inherit"
+        style={{
+          backgroundImage:
+            'radial-gradient(#0A2A43 0.55px, transparent 0.55px), radial-gradient(#786209 0.55px, transparent 0.55px)',
+          backgroundSize: '6px 6px',
+          backgroundPosition: '0 0, 3px 3px',
+        }}
+      />
+
+      {/* Matte adhesive band along top edge + subtle fold crease where unglued paper lifts */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-6 rounded-t-[3px] bg-gradient-to-b from-[#E7D862]/80 via-[#EFE274]/45 to-transparent border-b border-[#D8C856]/35 shadow-[inset_0_-4px_8px_-4px_rgba(120,98,9,0.18)]"
+        aria-hidden="true"
+      />
+
+      {/* 3D Pushpin with realistic angled cast shadow onto the adhesive strip */}
+      <div className="hidden sm:flex justify-center -mt-7 mb-2.5 relative z-10" aria-hidden="true">
+        <span className="relative flex items-center justify-center">
+          <span className="absolute top-2.5 left-1.5 w-3 h-3 rounded-full bg-[#0A2A43]/35 blur-[2px]" />
+          <span className="relative w-3.5 h-3.5 rounded-full saas-pin ring-2 ring-[#FAF094]" />
+        </span>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+      <div className="relative z-10 flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#D6C554]/75">
         <span className="text-[12.5px] sm:text-[13px] font-semibold tracking-tight text-[#0A2A43]">
           Technology Consulting
         </span>
       </div>
 
-      <ul className="space-y-2 text-left">
+      <ul className="relative z-10 space-y-2 text-left">
         {CONSULTING_ITEMS.map((item) => (
-          <li key={item} className="flex items-center gap-2 text-[12px] text-slate-600 font-medium leading-snug">
-            <span className="w-4 h-4 rounded-md bg-blue-50 border border-blue-100 text-[#2563EB] flex items-center justify-center flex-shrink-0">
+          <li key={item} className="flex items-center gap-2 text-[12px] text-[#0A2A43]/90 font-medium leading-snug">
+            <span className="w-4 h-4 rounded-md bg-white/90 border border-[#D4C352] text-[#2563EB] flex items-center justify-center flex-shrink-0 shadow-[0_1px_2px_rgba(10,42,67,0.08)]">
               <Check size={10} strokeWidth={2.5} />
             </span>
             <span>{item}</span>
           </li>
         ))}
       </ul>
+
+      {/* Realistic 3D curled bottom-left paper peel + crease shadow */}
+      <svg
+        viewBox="0 0 60 48"
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-[2px] -left-[2px] w-12 h-10 z-10"
+      >
+        <defs>
+          <linearGradient id="stickyCurlShadow" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="rgba(10,42,67,0.34)" />
+            <stop offset="65%" stopColor="rgba(10,42,67,0.12)" />
+            <stop offset="100%" stopColor="rgba(10,42,67,0)" />
+          </linearGradient>
+          <linearGradient id="stickyCurlGrad" x1="8%" y1="95%" x2="88%" y2="12%">
+            <stop offset="0%" stopColor="#CEBE48" />
+            <stop offset="32%" stopColor="#EFE37B" />
+            <stop offset="62%" stopColor="#FFFAD0" />
+            <stop offset="100%" stopColor="#E6D766" />
+          </linearGradient>
+        </defs>
+        {/* Ambient shadow cast under the lifted curl */}
+        <path
+          d="M 2 28 C 12 41, 30 46, 56 47 L 56 48 L 0 48 L 0 26 Z"
+          fill="url(#stickyCurlShadow)"
+        />
+        {/* 3D curved paper flap */}
+        <path
+          d="M 2 24 C 10 37, 26 44, 54 45 C 35 41, 21 32, 14 13 C 9 18, 5 21, 2 24 Z"
+          fill="url(#stickyCurlGrad)"
+          stroke="#D7C756"
+          strokeWidth="0.75"
+        />
+        {/* Specular ridge highlight along curl */}
+        <path
+          d="M 5 25 C 14 35, 28 41, 49 43"
+          fill="none"
+          stroke="rgba(255,255,255,0.65)"
+          strokeWidth="1"
+          strokeLinecap="round"
+        />
+      </svg>
     </div>
 
     {/* Overlapping floating squircle icon card (hidden on compact mobile to avoid clutter) */}
     {!compact && (
       <div
-        className="hidden xl:flex absolute -bottom-4 -right-3 w-11 h-11 rounded-2xl bg-white border border-[#e2e8f0] saas-squircle-badge items-center justify-center rotate-[7deg]"
+        className="hidden xl:flex absolute -bottom-4 -right-3 z-20 w-11 h-11 rounded-2xl bg-white border border-[#e2e8f0] saas-squircle-badge items-center justify-center rotate-[7deg]"
         aria-hidden="true"
       >
         <div className="w-6 h-6 rounded-lg bg-[#2563EB] text-white flex items-center justify-center">
