@@ -15,6 +15,7 @@ import {
   Check,
 } from 'lucide-react'
 import HeroWatermarkLayer from './HeroWatermarkLayer'
+import PondRippleSurface from '../common/PondRippleSurface'
 import './SectionSurfaces.css'
 
 const CAPABILITY_TILES = [
@@ -283,21 +284,22 @@ const Hero = () => {
       aria-label="AlgoForce Hero"
       className="relative w-full bg-white pt-[74px] sm:pt-[86px] pb-6 sm:pb-8 px-3 sm:px-5 lg:px-7 overflow-x-clip"
     >
-      {/* Large Rounded Hero Canvas matching ChronoTask inspiration */}
-      <div
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        className="saas-canvas relative mx-auto max-w-[1400px] rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] border border-[#e3e8f0] overflow-hidden shadow-[0_1px_3px_rgba(10,42,67,0.03),0_22px_55px_-28px_rgba(10,42,67,0.09)] lg:min-h-[690px] xl:min-h-[735px] flex flex-col justify-center"
-      >
-        {/* Micro-dot textured background, signature AlgoForce watermark & subtle center light halo */}
-        <div className="saas-dot-matrix absolute inset-0 pointer-events-none" aria-hidden="true" />
-        <HeroWatermarkLayer
-          depthPrimaryX={depthWatermarkPrimaryX}
-          depthPrimaryY={depthWatermarkPrimaryY}
-          depthMicroX={depthWatermarkMicroX}
-          depthMicroY={depthWatermarkMicroY}
-        />
-        <div className="saas-center-halo absolute inset-0 z-[2] pointer-events-none" aria-hidden="true" />
+      {/* Large Rounded Hero Canvas with 60fps Pond Ripple Water Effect */}
+      <PondRippleSurface className="mx-auto max-w-[1400px] rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] border border-[#dce6f5] shadow-[0_1px_3px_rgba(10,42,67,0.03),0_22px_55px_-28px_rgba(10,42,67,0.09)]">
+        <div
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+          className="relative lg:min-h-[690px] xl:min-h-[735px] flex flex-col justify-center"
+        >
+          {/* Micro-dot textured background, signature AlgoForce watermark & light halo */}
+          <div className="saas-dot-matrix absolute inset-0 pointer-events-none opacity-65" aria-hidden="true" />
+          <HeroWatermarkLayer
+            depthPrimaryX={depthWatermarkPrimaryX}
+            depthPrimaryY={depthWatermarkPrimaryY}
+            depthMicroX={depthWatermarkMicroX}
+            depthMicroY={depthWatermarkMicroY}
+          />
+          <div className="saas-center-halo absolute inset-0 z-[2] pointer-events-none opacity-35" aria-hidden="true" />
 
         {/* Subtle geometric edge border highlight */}
         <div
@@ -434,7 +436,8 @@ const Hero = () => {
             </div>
           </motion.div>
         </div>
-      </div>
+        </div>
+      </PondRippleSurface>
     </section>
   )
 }

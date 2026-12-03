@@ -4,6 +4,7 @@ import { useInView } from 'react-intersection-observer'
 import { Link } from 'react-router-dom'
 import { Building2, GraduationCap, Handshake, ArrowRight, Check, ArrowUpRight } from 'lucide-react'
 import { SectionCanvas, SectionHeader, FolderTabEar } from './sectionPrimitives'
+import SilkDrapeSurface from '../common/SilkDrapeSurface'
 
 const AUDIENCES = [
   {
@@ -94,13 +95,14 @@ const WhoWeWorkWith = () => {
   return (
     <div ref={ref}>
       <SectionCanvas outerClassName="bg-white py-5 sm:py-7">
-        <SectionHeader
-          badge="Customer Pathways"
-          titlePrimary="Who We Work With"
-          titleMuted="Software built around your requirements."
-          description="Select your organization type to view relevant services and delivery options."
-          inView={inView}
-        />
+        <SilkDrapeSurface>
+          <SectionHeader
+            badge="Customer Pathways"
+            titlePrimary="Who We Work With"
+            titleMuted="Software built around your requirements."
+            description="Select your organization type to view relevant services and delivery options."
+            inView={inView}
+          />
 
         {/* Desktop Interactive Expanding 3-Card Bento Workspace */}
         <div className="hidden lg:flex items-stretch gap-4 min-h-[430px]">
@@ -303,6 +305,7 @@ const WhoWeWorkWith = () => {
             )
           })()}
         </div>
+        </SilkDrapeSurface>
       </SectionCanvas>
     </div>
   )

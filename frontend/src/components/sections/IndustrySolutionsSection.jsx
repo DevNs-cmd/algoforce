@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import { Link } from 'react-router-dom'
 import { Factory, GraduationCap, ArrowRight, ChevronRight, AlertCircle, CheckCircle2, ArrowLeftRight } from 'lucide-react'
-import { SectionCanvas, SectionHeader, FolderTabEar } from './sectionPrimitives'
+import { SectionCanvas, FolderTabEar } from './sectionPrimitives'
+import FollowText from '../common/FollowText'
 
 const INDUSTRIES = [
   {
@@ -77,6 +78,7 @@ const OTHER_SECTORS = [
 
 const IndustrySolutionsSection = () => {
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.08 })
+  const sectionScopeRef = useRef(null)
   const [activeIdx, setActiveIdx] = useState(0)
   const [focusedPair, setFocusedPair] = useState(0)
   const prefersReducedMotion = useReducedMotion()
@@ -85,15 +87,45 @@ const IndustrySolutionsSection = () => {
   const CurrentIcon = current.icon
 
   return (
-    <div ref={ref}>
+    <div
+      ref={(node) => {
+        sectionScopeRef.current = node
+        ref(node)
+      }}
+      data-follow-text-scope="true"
+    >
       <SectionCanvas outerClassName="bg-white py-5 sm:py-7">
-        <SectionHeader
-          badge="Industries"
-          titlePrimary="Industries We Serve"
-          titleMuted="Software built around daily work."
-          description="We solve manual processes and disconnected tools with practical industry software."
-          inView={inView}
-        />
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+          animate={prefersReducedMotion || inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="text-center max-w-3xl mx-auto mb-12 sm:mb-14"
+        >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#e2e8f0] shadow-[0_2px_8px_rgba(10,42,67,0.04)] mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0A2A43] font-mono">
+              Industries
+            </span>
+          </div>
+
+          <h2 className="font-['Outfit',sans-serif] text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold leading-[1.12] tracking-[-0.03em] text-[#0A2A43] mb-4">
+            <FollowText
+              text="Industries We Serve"
+              scopeRef={sectionScopeRef}
+              className="block"
+            />
+            <FollowText
+              text="Software built around daily work."
+              scopeRef={sectionScopeRef}
+              className="block mt-1 text-[#6E7B8C] font-medium"
+              maxTiltDeg={26}
+            />
+          </h2>
+
+          <p className="text-[#4A5769] text-sm sm:text-base leading-[1.65] font-normal max-w-2xl mx-auto">
+            We solve manual processes and disconnected tools with practical industry software.
+          </p>
+        </motion.div>
 
         {/* Sector Toggle */}
         <div className="flex items-center justify-center mb-8 overflow-x-auto pb-2 scrollbar-hide max-w-full">

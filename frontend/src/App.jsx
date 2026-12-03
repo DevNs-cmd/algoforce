@@ -9,27 +9,29 @@ import Footer from './components/common/Footer'
 import PageVideoBackdrop from './components/common/PageVideoBackdrop'
 import SplashScreen from './components/common/SplashScreen'
 import Breadcrumbs from './components/common/Breadcrumbs'
+import GlassShatterProvider from './components/common/GlassShatterTransition'
+import { ROUTE_IMPORTS } from './utils/routePreload'
 
 // ── Eagerly-loaded (above-the-fold, small pages) ──────────────────────────────
 import Home from './pages/Home'
 
 // ── Lazily-loaded (large bundles or infrequent pages) ──────────────────────────
-const Pricing = lazy(() => import('./pages/Pricing'))
-const Contact = lazy(() => import('./pages/Contact'))
-const About = lazy(() => import('./pages/About'))
-const Products = lazy(() => import('./pages/Products'))
+const Pricing = lazy(ROUTE_IMPORTS['/pricing'])
+const Contact = lazy(ROUTE_IMPORTS['/contact'])
+const About = lazy(ROUTE_IMPORTS['/about'])
+const Products = lazy(ROUTE_IMPORTS['/products'])
 const MarketingWidgets = lazy(() => import('./components/common/MarketingWidgets'))
-const Labs = lazy(() => import('./pages/Labs'))
-const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
-const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'))
-const RefundPolicy = lazy(() => import('./pages/RefundPolicy'))
-const CancellationPolicy = lazy(() => import('./pages/CancellationPolicy'))
-const CookiePolicy = lazy(() => import('./pages/CookiePolicy'))
-const AiPolicy = lazy(() => import('./pages/AiPolicy'))
+const Labs = lazy(ROUTE_IMPORTS['/labs'])
+const PrivacyPolicy = lazy(ROUTE_IMPORTS['/privacy-policy'])
+const TermsAndConditions = lazy(ROUTE_IMPORTS['/terms-and-conditions'])
+const RefundPolicy = lazy(ROUTE_IMPORTS['/refund-policy'])
+const CancellationPolicy = lazy(ROUTE_IMPORTS['/cancellation-policy'])
+const CookiePolicy = lazy(ROUTE_IMPORTS['/cookie-policy'])
+const AiPolicy = lazy(ROUTE_IMPORTS['/ai-policy'])
 const AIBuilder = lazy(() => import('./pages/AIBuilder'))
-const Academy = lazy(() => import('./pages/Academy'))
+const Academy = lazy(ROUTE_IMPORTS['/academy'])
 const Dashboard = lazy(() => import('./pages/Dashboard'))
-const Blog = lazy(() => import('./pages/Blog'))
+const Blog = lazy(ROUTE_IMPORTS['/blog'])
 const LanguagePlaceholder = lazy(() => import('./pages/LanguagePlaceholder'))
 const Nexus = lazy(() => import('./pages/Nexus'))
 const AICourse = lazy(() => import('./pages/AICourse'))
@@ -37,32 +39,40 @@ const AICourseForStudents = lazy(() => import('./pages/AICourseForStudents'))
 const BuildAIApp = lazy(() => import('./pages/BuildAIApp'))
 const AICertificationIndia = lazy(() => import('./pages/AICertificationIndia'))
 const BlogPost = lazy(() => import('./pages/BlogPost'))
-const Founder = lazy(() => import('./pages/Founder'))
-const Team = lazy(() => import('./pages/Team'))
-const WhatIsAlgoForcePage = lazy(() => import('./pages/WhatIsAlgoForce'))
-const Crucible = lazy(() => import('./pages/Crucible'))
-const Velqora = lazy(() => import('./pages/Velqora'))
-const Login = lazy(() => import('./pages/Login'))
+const Founder = lazy(ROUTE_IMPORTS['/founder'])
+const Team = lazy(ROUTE_IMPORTS['/team'])
+const WhatIsAlgoForcePage = lazy(ROUTE_IMPORTS['/what-is-algoforce'])
+const Crucible = lazy(ROUTE_IMPORTS['/crucible'])
+const Velqora = lazy(ROUTE_IMPORTS['/velqora'])
+const Login = lazy(ROUTE_IMPORTS['/login'])
 const Workspace = lazy(() => import('./pages/Workspace'))
 const LabsPortal = lazy(() => import('./pages/LabsPortal'))
 const AdminPortal = lazy(() => import('./pages/AdminPortal'))
 const ClientPortal = lazy(() => import('./pages/ClientPortal'))
 const ProductDetail = lazy(() => import('./pages/ProductDetail'))
-const Services = lazy(() => import('./pages/Services'))
-const IndustryManufacturing = lazy(() => import('./pages/IndustryManufacturing'))
-const IndustryEducation = lazy(() => import('./pages/IndustryEducation'))
-const Industries = lazy(() => import('./pages/Industries'))
-const Partnerships = lazy(() => import('./pages/Partnerships'))
+const Services = lazy(ROUTE_IMPORTS['/services'])
+const IndustryManufacturing = lazy(ROUTE_IMPORTS['/industries/manufacturing'])
+const IndustryEducation = lazy(ROUTE_IMPORTS['/industries/education'])
+const Industries = lazy(ROUTE_IMPORTS['/industries'])
+const Partnerships = lazy(ROUTE_IMPORTS['/partnerships'])
 
 // ORION: routes preserved in codebase but removed from primary commercial navigation.
 // These pages remain accessible via direct URL for internal use and future re-enabling.
 const Orion = lazy(() => import('./pages/Orion'))
 const OrionJoin = lazy(() => import('./pages/OrionJoin'))
 
-// Minimal full-screen spinner for lazy page transitions
-const PageLoader = () => (
-  <div className="fixed inset-0 bg-[#03070d] flex items-center justify-center z-50">
-    <div className="w-6 h-6 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+// Minimal full-screen spinner for lazy page transitions (matches light marketing surface)
+const PageLoader = ({ dark = false }) => (
+  <div
+    className={`fixed inset-0 flex items-center justify-center z-50 ${
+      dark ? 'bg-[#03070d]' : 'bg-[#f8f9fb]'
+    }`}
+  >
+    <div
+      className={`w-6 h-6 border-2 rounded-full animate-spin ${
+        dark ? 'border-white/20 border-t-white' : 'border-[#0A2A43]/20 border-t-[#0A2A43]'
+      }`}
+    />
   </div>
 )
 
@@ -134,19 +144,24 @@ const AppShell = () => {
   }, [location])
 
   return (
-    <div className={(isBuilderPage || isWorkspace || isLabsPortal || isAdminPortal) ? 'h-screen overflow-hidden' : 'relative min-h-screen bg-[#f8fafc] text-slate-900 isolation-isolate'}>
-      {hasPageVideoBackdrop && (
-        <div className="fixed inset-0 z-0">
-          <PageVideoBackdrop src="/video1.mp4" videoClassName="opacity-[0.16]" />
-        </div>
-      )}
-      <SeoHead path={location.pathname} />
-      <SplashScreen />
-      {!hideMarketingShells && <Navigation />}
-      <main id="main-content" className="relative z-10">
-        {!hideMarketingShells && location.pathname !== '/' && <Breadcrumbs />}
+    <GlassShatterProvider>
+      <div className={(isBuilderPage || isWorkspace || isLabsPortal || isAdminPortal) ? 'h-screen overflow-hidden' : 'relative min-h-screen bg-[#f8fafc] text-slate-900 isolation-isolate'}>
+        {hasPageVideoBackdrop && (
+          <div className="fixed inset-0 z-0" data-glass-shatter-ignore="true">
+            <PageVideoBackdrop src="/video1.mp4" videoClassName="opacity-[0.16]" />
+          </div>
+        )}
+        <SeoHead path={location.pathname} />
+        <SplashScreen />
+        {!hideMarketingShells && (
+          <div data-shatter-root="nav">
+            <Navigation />
+          </div>
+        )}
+        <main id="main-content" data-shatter-root="main" className="relative z-10">
+          {!hideMarketingShells && location.pathname !== '/' && <Breadcrumbs />}
 
-        <Suspense fallback={<PageLoader />}>
+          <Suspense fallback={<PageLoader dark={hideMarketingShells} />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<Products />} />
@@ -218,8 +233,13 @@ const AppShell = () => {
 
         {!hideMarketingShells && <Footer />}
       </main>
-      {!hideMarketingShells && <DeferredMarketingWidgets />}
+      {!hideMarketingShells && (
+        <div data-glass-shatter-ignore="true">
+          <DeferredMarketingWidgets />
+        </div>
+      )}
     </div>
+    </GlassShatterProvider>
   )
 }
 
