@@ -15,7 +15,7 @@ export function isSlowDevice() {
   const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection
   if (conn) {
     if (conn.saveData) return true
-    if (conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g' || conn.effectiveType === '3g') {
+    if (conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g') {
       return true
     }
   }
@@ -26,8 +26,8 @@ export function isSlowDevice() {
   if (isTouchOrSmall) {
     const cores = navigator.hardwareConcurrency
     const mem = navigator.deviceMemory
-    if (typeof cores === 'number' && cores <= 4) return true
-    if (typeof mem === 'number' && mem <= 3) return true
+    if (typeof cores === 'number' && cores <= 2) return true
+    if (typeof mem === 'number' && mem <= 2) return true
   }
 
   return false

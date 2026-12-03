@@ -215,22 +215,42 @@ const SilkDrapeSurface = ({ children, className = '' }) => {
       return undefined
     }
 
-    const pointer = { active: false, down: false, x: width * 0.5, y: height * 0.4 }
+    const pointer = { active: false, down: false, tapHoldUntil: 0, x: width * 0.5, y: height * 0.4 }
     let swayX = 0
     let swayY = 0
     let rafId = null
     let startTs = performance.now()
 
-    const handlePointerMove = (e) => {
+    const setPoint = (clientX, clientY) => {
       const rect = container.getBoundingClientRect()
       pointer.active = true
-      pointer.x = e.clientX - rect.left
-      pointer.y = e.clientY - rect.top
+      pointer.x = clientX - rect.left
+      pointer.y = clientY - rect.top
+    }
+
+    const handlePointerMove = (e) => {
+      setPoint(e.clientX, e.clientY)
     }
 
     const handlePointerDown = (e) => {
       pointer.down = true
-      handlePointerMove(e)
+      pointer.tapHoldUntil = performance.now() + 650
+      setPoint(e.clientX, e.clientY)
+    }
+
+    const handleTouchStart = (e) => {
+      const touch = e.touches?.[0]
+      if (!touch) return
+      pointer.down = true
+      pointer.tapHoldUntil = performance.now() + 650
+      setPoint(touch.clientX, touch.clientY)
+    }
+
+    const handleTouchMove = (e) => {
+      const touch = e.touches?.[0]
+      if (!touch) return
+      pointer.tapHoldUntil = performance.now() + 650
+      setPoint(touch.clientX, touch.clientY)
     }
 
     const handlePointerUp = () => {
@@ -252,13 +272,22 @@ const SilkDrapeSurface = ({ children, className = '' }) => {
 
     container.addEventListener('pointermove', handlePointerMove, { passive: true })
     container.addEventListener('pointerdown', handlePointerDown, { passive: true })
+    container.addEventListener('touchstart', handleTouchStart, { passive: true })
+    container.addEventListener('touchmove', handleTouchMove, { passive: true })
     window.addEventListener('pointerup', handlePointerUp, { passive: true })
     container.addEventListener('pointerleave', handlePointerLeave, { passive: true })
     window.addEventListener('resize', handleResize, { passive: true })
 
+    let ro = null
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(handleResize)
+      ro.observe(container)
+    }
+
     const tick = (now) => {
       const t = (now - startTs) / 1000
       const { pts, links } = cloth
+      const pullActive = pointer.active && (pointer.down || now < pointer.tapHoldUntil || !('ontouchstart' in window))
 
       // Verlet integration with subtle ambient breeze + cursor pull
       for (let i = 0; i < pts.length; i += 1) {
@@ -278,12 +307,13 @@ const SilkDrapeSurface = ({ children, className = '' }) => {
         p.x += vx + breeze + restoreX
         p.y += vy + GRAVITY + restoreY
 
-        if (pointer.active) {
+        if (pullActive) {
           const dx = pointer.x - p.x
           const dy = pointer.y - p.y
           const dist = Math.hypot(dx, dy)
           if (dist < PULL_RADIUS && dist > 1) {
-            const pull = (1 - dist / PULL_RADIUS) * (pointer.down ? PULL_STRENGTH * 1.5 : PULL_STRENGTH)
+            const boost = pointer.down || now < pointer.tapHoldUntil ? 1.5 : 1
+            const pull = (1 - dist / PULL_RADIUS) * PULL_STRENGTH * boost
             p.x += dx * pull * 0.14
             p.y += dy * pull * 0.14
           }
@@ -335,8 +365,11 @@ const SilkDrapeSurface = ({ children, className = '' }) => {
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId)
+      ro?.disconnect()
       container.removeEventListener('pointermove', handlePointerMove)
       container.removeEventListener('pointerdown', handlePointerDown)
+      container.removeEventListener('touchstart', handleTouchStart)
+      container.removeEventListener('touchmove', handleTouchMove)
       window.removeEventListener('pointerup', handlePointerUp)
       container.removeEventListener('pointerleave', handlePointerLeave)
       window.removeEventListener('resize', handleResize)

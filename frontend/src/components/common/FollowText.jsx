@@ -111,19 +111,42 @@ const FollowText = ({
       }
     }
 
-    const handlePointerMove = (e) => {
+    let releaseTimer = null
+
+    const updateTarget = (clientX, clientY, autoReleaseMs = 0) => {
       if (!state.active) {
         measureLetters()
-        state.cx = e.clientX
-        state.cy = e.clientY
+        state.cx = clientX
+        state.cy = clientY
       }
       state.active = true
-      state.tx = e.clientX
-      state.ty = e.clientY
+      state.tx = clientX
+      state.ty = clientY
       scheduleFrame()
+      if (releaseTimer) clearTimeout(releaseTimer)
+      if (autoReleaseMs > 0) {
+        releaseTimer = window.setTimeout(() => {
+          state.active = false
+          scheduleFrame()
+        }, autoReleaseMs)
+      }
     }
 
-    const handlePointerLeave = () => {
+    const handlePointerMove = (e) => {
+      updateTarget(e.clientX, e.clientY)
+    }
+
+    const handlePointerDown = (e) => {
+      updateTarget(e.clientX, e.clientY, e.pointerType === 'touch' ? 950 : 0)
+    }
+
+    const handleTouchMove = (e) => {
+      const touch = e.touches?.[0]
+      if (touch) updateTarget(touch.clientX, touch.clientY, 950)
+    }
+
+    const handlePointerLeave = (e) => {
+      if (e.pointerType === 'touch' || releaseTimer) return
       state.active = false
       scheduleFrame()
     }
@@ -133,13 +156,20 @@ const FollowText = ({
     }
 
     scope.addEventListener('pointermove', handlePointerMove, { passive: true })
+    scope.addEventListener('pointerdown', handlePointerDown, { passive: true })
+    scope.addEventListener('touchstart', handleTouchMove, { passive: true })
+    scope.addEventListener('touchmove', handleTouchMove, { passive: true })
     scope.addEventListener('pointerleave', handlePointerLeave, { passive: true })
     window.addEventListener('resize', handleResizeOrScroll, { passive: true })
     window.addEventListener('scroll', handleResizeOrScroll, { passive: true })
 
     return () => {
       if (state.rafId) cancelAnimationFrame(state.rafId)
+      if (releaseTimer) clearTimeout(releaseTimer)
       scope.removeEventListener('pointermove', handlePointerMove)
+      scope.removeEventListener('pointerdown', handlePointerDown)
+      scope.removeEventListener('touchstart', handleTouchMove)
+      scope.removeEventListener('touchmove', handleTouchMove)
       scope.removeEventListener('pointerleave', handlePointerLeave)
       window.removeEventListener('resize', handleResizeOrScroll)
       window.removeEventListener('scroll', handleResizeOrScroll)

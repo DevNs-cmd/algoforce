@@ -128,7 +128,30 @@ const PondRippleSurface = ({ children, className = '' }) => {
 
     const handlePointerDown = (e) => {
       const rect = container.getBoundingClientRect()
-      disturb(e.clientX - rect.left, e.clientY - rect.top, 5, 340)
+      disturb(e.clientX - rect.left, e.clientY - rect.top, 5, 360)
+    }
+
+    const handleTouchStart = (e) => {
+      const touch = e.touches?.[0]
+      if (!touch) return
+      const rect = container.getBoundingClientRect()
+      disturb(touch.clientX - rect.left, touch.clientY - rect.top, 5, 360)
+      lastX = touch.clientX - rect.left
+      lastY = touch.clientY - rect.top
+    }
+
+    const handleTouchMove = (e) => {
+      const touch = e.touches?.[0]
+      if (!touch) return
+      const rect = container.getBoundingClientRect()
+      const x = touch.clientX - rect.left
+      const y = touch.clientY - rect.top
+      const dist = lastX < 0 ? 20 : Math.hypot(x - lastX, y - lastY)
+      if (dist >= 10) {
+        disturb(x, y, 3, 210)
+        lastX = x
+        lastY = y
+      }
     }
 
     const handlePointerLeave = () => {
@@ -152,13 +175,15 @@ const PondRippleSurface = ({ children, className = '' }) => {
 
     container.addEventListener('pointermove', handlePointerMove, { passive: true })
     container.addEventListener('pointerdown', handlePointerDown, { passive: true })
+    container.addEventListener('touchstart', handleTouchStart, { passive: true })
+    container.addEventListener('touchmove', handleTouchMove, { passive: true })
     container.addEventListener('pointerleave', handlePointerLeave, { passive: true })
     window.addEventListener('resize', handleResize, { passive: true })
 
     const step = () => {
       idleTimer += 1
-      if (idleTimer % 140 === 0) {
-        disturb(width * (0.28 + ((idleTimer * 37) % 45) / 100), height * 0.45, 3, 165)
+      if (idleTimer % 95 === 0) {
+        disturb(width * (0.28 + ((idleTimer * 37) % 45) / 100), height * 0.45, 4, 210)
       }
 
       // 2D wave equation propagation
@@ -222,6 +247,8 @@ const PondRippleSurface = ({ children, className = '' }) => {
       if (rafId) cancelAnimationFrame(rafId)
       container.removeEventListener('pointermove', handlePointerMove)
       container.removeEventListener('pointerdown', handlePointerDown)
+      container.removeEventListener('touchstart', handleTouchStart)
+      container.removeEventListener('touchmove', handleTouchMove)
       container.removeEventListener('pointerleave', handlePointerLeave)
       window.removeEventListener('resize', handleResize)
     }
