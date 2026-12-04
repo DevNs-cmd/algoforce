@@ -119,7 +119,7 @@ const Partnerships = () => {
   }
 
   return (
-    <div className="bg-[#f8fafc] text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
+    <div className="bg-transparent text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
       <SeoHead 
         title="Technology & Agency Partnership Program | AlgoForce" 
         description="Expand your delivery capacity. AlgoForce collaborates with agencies, consultancies, IT resellers, and consultants through white-label engineering and referral partnerships."

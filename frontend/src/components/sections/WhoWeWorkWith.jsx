@@ -94,7 +94,7 @@ const WhoWeWorkWith = () => {
 
   return (
     <div ref={ref}>
-      <SectionCanvas outerClassName="bg-white py-5 sm:py-7">
+      <SectionCanvas outerClassName="bg-transparent py-5 sm:py-7">
         <SilkDrapeSurface>
           <SectionHeader
             badge="Customer Pathways"

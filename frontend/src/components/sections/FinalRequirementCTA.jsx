@@ -9,8 +9,8 @@ const FinalRequirementCTA = () => {
   const prefersReducedMotion = useReducedMotion()
 
   return (
-    <section ref={ref} className="w-full bg-white py-10 sm:py-16 px-3 sm:px-5 lg:px-7 overflow-x-clip">
-      <div className="saas-canvas relative mx-auto max-w-[1400px] rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] border border-[#e3e8f0] overflow-hidden shadow-[0_1px_3px_rgba(10,42,67,0.03),0_22px_55px_-28px_rgba(10,42,67,0.09)] py-16 sm:py-24 px-5 sm:px-8">
+    <section ref={ref} className="w-full bg-transparent py-10 sm:py-16 px-4 sm:px-8 lg:px-14 overflow-x-clip">
+      <div className="saas-canvas relative mx-auto max-w-[1220px] rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] border border-[#e3e8f0] overflow-hidden shadow-[0_1px_3px_rgba(10,42,67,0.03),0_22px_55px_-28px_rgba(10,42,67,0.09)] py-16 sm:py-24 px-5 sm:px-8">
         <div className="saas-dot-matrix absolute inset-0 pointer-events-none" aria-hidden="true" />
         <div className="saas-center-halo absolute inset-0 pointer-events-none" aria-hidden="true" />
 

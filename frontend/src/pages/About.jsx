@@ -35,7 +35,7 @@ const VALUES = [
 
 const About = () => {
   return (
-    <div className="bg-[#f8fafc] text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
+    <div className="bg-transparent text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
       <SeoHead 
         title="About AlgoForce | Integrated IT Services & Digital Engineering" 
         description="Learn about AlgoForce — Your Technology Partner. We combine technology consulting, software engineering, AI automation, and managed operations under one unified brand."
