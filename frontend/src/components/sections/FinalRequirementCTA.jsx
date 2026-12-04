@@ -100,7 +100,7 @@ const FinalRequirementCTA = () => {
               />
             </div>
             <span className="mt-2.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#6E7B8C]">
-              Drag to rotate • Live 3D Engineering Core
+              Drag to rotate
             </span>
           </div>
         </motion.div>
