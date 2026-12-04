@@ -259,7 +259,7 @@ const Products = () => {
         </div>
         </SilkDrapeSurface>
 
-        {/* Interactive 3D Circular Gallery */}
+        {/* Interactive 3D Circular Gallery (temporarily commented out)
         <div className="mb-16 rounded-[28px] sm:rounded-[32px] bg-gradient-to-b from-white via-[#f8fbff] to-[#eef4fc] border border-[#dce6f5] shadow-[0_18px_45px_-14px_rgba(9,41,65,0.12)] p-6 sm:p-8">
           <div className="text-center max-w-2xl mx-auto mb-5">
             <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#2563EB] block mb-1.5">
@@ -284,6 +284,7 @@ const Products = () => {
             />
           </div>
         </div>
+        */}
 
         {/* Custom Engineering Callout */}
         <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-white via-slate-50 to-white border-t-2 border-t-white border-b-4 border-b-slate-300 border-x border-slate-200 shadow-[0_16px_35px_-4px_rgba(9,41,65,0.1),inset_0_1px_0_rgba(255,255,255,1)] flex flex-col md:flex-row items-center justify-between gap-6">
