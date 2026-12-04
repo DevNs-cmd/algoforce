@@ -164,9 +164,9 @@ const HowWeHelpLifecycle = () => {
   }
 
   return (
-    <section ref={ref} id="how-we-help" className="bg-white text-[#0A2A43] relative overflow-x-clip">
-      <PourScrollSurface className="py-16 sm:py-24">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+    <section ref={ref} id="how-we-help" className="bg-transparent text-[#0A2A43] relative overflow-x-clip py-5 sm:py-7 px-4 sm:px-8 lg:px-14">
+      <PourScrollSurface className="mx-auto max-w-[1220px] rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] border border-[#e3e8f0] shadow-[0_1px_3px_rgba(10,42,67,0.03),0_20px_50px_-28px_rgba(10,42,67,0.08)] py-14 sm:py-20">
+      <div className="px-4 sm:px-8 lg:px-10 relative z-10">
         <div className="max-w-6xl mx-auto">
           <SectionHeader
             badge="Delivery Process"

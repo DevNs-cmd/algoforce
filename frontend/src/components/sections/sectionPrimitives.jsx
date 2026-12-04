@@ -4,9 +4,9 @@ import './SectionSurfaces.css'
 /**
  * Rounded ChronoTask-inspired dot-grid outer section shell.
  */
-export const SectionCanvas = ({ id, children, outerClassName = 'bg-white py-6 sm:py-8', innerClassName = 'py-14 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12' }) => (
-  <section id={id} className={`w-full px-3 sm:px-5 lg:px-7 overflow-x-clip ${outerClassName}`}>
-    <div className={`saas-canvas relative mx-auto max-w-[1400px] rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] border border-[#e3e8f0] overflow-hidden shadow-[0_1px_3px_rgba(10,42,67,0.03),0_20px_50px_-28px_rgba(10,42,67,0.08)] ${innerClassName}`}>
+export const SectionCanvas = ({ id, children, outerClassName = 'bg-transparent py-6 sm:py-8', innerClassName = 'py-14 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12' }) => (
+  <section id={id} className={`w-full px-4 sm:px-8 lg:px-14 overflow-x-clip ${outerClassName}`}>
+    <div className={`saas-canvas relative mx-auto max-w-[1220px] rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] border border-[#e3e8f0] overflow-hidden shadow-[0_1px_3px_rgba(10,42,67,0.03),0_20px_50px_-28px_rgba(10,42,67,0.08)] ${innerClassName}`}>
       <div className="saas-dot-matrix absolute inset-0 pointer-events-none" aria-hidden="true" />
       <div className="saas-center-halo absolute inset-0 pointer-events-none" aria-hidden="true" />
       <div className="relative z-10 max-w-6xl mx-auto">
