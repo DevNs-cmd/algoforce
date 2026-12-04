@@ -235,18 +235,29 @@ const AppShell = () => {
         {!hideMarketingShells && (
           <section
             aria-label="AlgoForce Light Bloom"
-            className="relative w-full h-[220px] sm:h-[280px] md:h-[320px] overflow-hidden border-t border-[#e3e8f0]"
+            className="relative w-full h-[115px] sm:h-[140px] md:h-[165px] overflow-hidden bg-gradient-to-b from-white via-white to-[#f8f9fb]"
           >
-            <LightBloom
-              variant="shafts"
-              direction="bottom"
-              background="#0A2A43"
-              baseColor="#6B2BF5"
-              accentColor="#EFE6FF"
-              speed={100}
-              hover={114}
-              className="h-full w-full"
-            />
+            <div
+              className="absolute inset-0"
+              style={{
+                maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 32%, black 68%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 32%, black 68%, transparent 100%)',
+              }}
+            >
+              <LightBloom
+                variant="shafts"
+                direction="bottom"
+                background="#f8faff"
+                baseColor="#8B5CF6"
+                accentColor="#3B82F6"
+                speed={100}
+                hover={114}
+                light={{ rise: 72, spread: 80 }}
+                shafts={{ count: 16, amount: 65, drift: 75 }}
+                finish={{ grain: 6, vignette: 0 }}
+                className="h-full w-full opacity-55"
+              />
+            </div>
           </section>
         )}
         {!hideMarketingShells && <Footer />}
