@@ -4,8 +4,8 @@ import { submitContact } from '../services/api'
 import { Phone, Mail, MapPin, CheckCircle2, Building2, GraduationCap, Handshake, MessageSquare, Send, ShieldCheck, ArrowRight } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa6'
 import SeoHead from '../components/common/SeoHead'
-import PondRippleSurface from '../components/common/PondRippleSurface'
 import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
+import SunsetVelocity from '../components/common/SunsetVelocity'
 
 const AUDIENCE_TABS = [
   { id: 'business', label: 'Commercial Business', icon: Building2, defaultDesc: 'Custom software, ERP integration, workflow automation, or enterprise web/mobile apps.' },
@@ -83,30 +83,64 @@ const Contact = () => {
       />
 
       <div className="max-w-6xl mx-auto px-6">
-        {/* Header Hero */}
-        <PondRippleSurface className="rounded-[28px] sm:rounded-[32px] border border-[#dce6f5] shadow-[0_14px_38px_-12px_rgba(9,41,65,0.1)] px-6 py-12 sm:py-16 mb-14">
-          <div className="text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-t border-t-white border-b-2 border-b-slate-200 border-x border-slate-200 shadow-[0_4px_10px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)] mb-4">
+        {/* Hero-57 Sunset Velocity Header */}
+        <section className="relative rounded-[28px] sm:rounded-[36px] border border-[#dce6f5] shadow-[0_20px_50px_-14px_rgba(9,41,65,0.12)] overflow-hidden bg-white min-h-[540px] sm:min-h-[600px] mb-14 flex flex-col items-center">
+          <div className="absolute inset-0">
+            <SunsetVelocity
+              background="#ffffff"
+              skyTop="#F7D3C8"
+              skyHorizon="#F4A493"
+              advanced={{
+                sunX: 1,
+                sunY: 61,
+                sunSize: 90,
+                vignette: 0,
+                hazeColor: '#F6C2B4',
+                hazeOpacity: 60,
+                turbineFar: '#D49AA2',
+                cloudColor: '#E7A0A2',
+              }}
+              style={{ minWidth: 0, minHeight: 0 }}
+            />
+          </div>
+
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(to bottom, #ffffff 0%, #ffffff 38%, rgba(255,255,255,0.85) 48%, rgba(255,255,255,0.35) 56%, rgba(255,255,255,0) 65%)',
+            }}
+          />
+
+          <div className="relative z-10 text-center max-w-3xl mx-auto px-6 pt-12 sm:pt-16">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200 shadow-[0_4px_10px_rgba(9,41,65,0.06)] mb-5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
                 Consultation & Inquiries
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
-              Discuss Your Requirement.{' '}
-              <span className="font-serif italic font-normal text-purple-900 block sm:inline">
-                Start with Clarity.
-              </span>
+            <h1 className="font-['Instrument_Serif',serif] font-normal text-5xl sm:text-6xl md:text-7xl leading-[1.02] tracking-[-0.03em] text-[#092941] mb-4">
+              Discuss Your{' '}
+              <span className="text-[#6E7B8C] italic">Requirement.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto mb-7 font-normal">
               Whether you are planning a new software platform, integrating your ERP and business databases, or exploring a delivery partnership, our senior team is ready to assist.
             </p>
+
+            <a
+              href="#contact-form"
+              className="inline-flex items-center gap-3 bg-[#092941] hover:bg-[#113D61] text-white rounded-full px-8 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] transition-all shadow-[0_10px_24px_-6px_rgba(9,41,65,0.35)] hover:-translate-y-0.5"
+            >
+              <span>Get Started</span>
+              <ArrowRight size={15} />
+            </a>
           </div>
-        </PondRippleSurface>
+        </section>
 
         {/* 3D Main Section Grid */}
+        <div id="contact-form">
         <SilkDrapeSurface className="rounded-[28px] sm:rounded-[32px] border border-slate-200/80 shadow-[0_18px_45px_-14px_rgba(9,41,65,0.1)] p-5 sm:p-8 md:p-10 mb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           
@@ -399,6 +433,7 @@ const Contact = () => {
 
         </div>
         </SilkDrapeSurface>
+        </div>
 
       </div>
     </div>
