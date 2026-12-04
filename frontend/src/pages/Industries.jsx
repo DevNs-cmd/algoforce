@@ -120,7 +120,7 @@ const INDUSTRIES = [
 
 const Industries = () => {
   return (
-    <div className="bg-transparent text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
+    <div className="bg-[#f8fafc] text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
       <SeoHead 
         title="Industry Solutions & Sector Blueprints | AlgoForce" 
         description="Explore how AlgoForce designs domain-tailored software systems, workflow automation, and enterprise integrations for manufacturing, education, retail, logistics, and healthcare."

@@ -369,14 +369,14 @@ const Hero = () => {
   return (
     <section
       aria-label="AlgoForce Hero"
-      className="relative w-full bg-transparent pt-[74px] sm:pt-[86px] pb-8 sm:pb-12 px-4 sm:px-8 lg:px-14 overflow-x-clip"
+      className="relative w-full bg-white pt-[74px] sm:pt-[86px] pb-6 sm:pb-8 px-3 sm:px-5 lg:px-7 overflow-x-clip"
     >
-      {/* Rounded Hero Canvas with 60fps Pond Ripple Water Effect */}
-      <PondRippleSurface className="mx-auto max-w-[1220px] rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] border border-[#dce6f5] shadow-[0_1px_3px_rgba(10,42,67,0.03),0_22px_55px_-28px_rgba(10,42,67,0.09)]">
+      {/* Large Rounded Hero Canvas with 60fps Pond Ripple Water Effect */}
+      <PondRippleSurface className="mx-auto max-w-[1400px] rounded-[24px] sm:rounded-[32px] lg:rounded-[36px] border border-[#dce6f5] shadow-[0_1px_3px_rgba(10,42,67,0.03),0_22px_55px_-28px_rgba(10,42,67,0.09)]">
         <div
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
-          className="relative lg:min-h-[540px] xl:min-h-[570px] flex flex-col justify-center"
+          className="relative lg:min-h-[690px] xl:min-h-[735px] flex flex-col justify-center"
         >
           {/* Micro-dot textured background, signature AlgoForce watermark & light halo */}
           <div className="saas-dot-matrix absolute inset-0 pointer-events-none opacity-65" aria-hidden="true" />

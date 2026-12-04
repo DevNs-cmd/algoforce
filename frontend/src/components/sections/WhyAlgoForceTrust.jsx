@@ -66,8 +66,8 @@ const WhyAlgoForceTrust = () => {
   const prefersReducedMotion = useReducedMotion()
 
   return (
-    <section ref={ref} className="py-16 sm:py-24 bg-transparent text-[#0A2A43] relative overflow-x-clip">
-      <div className="max-w-[1220px] mx-auto px-4 sm:px-8 lg:px-14 relative z-10">
+    <section ref={ref} className="py-16 sm:py-24 bg-white text-[#0A2A43] relative overflow-x-clip">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
         <div className="max-w-6xl mx-auto">
           <SectionHeader
             badge="Why AlgoForce"

@@ -7,7 +7,6 @@ import SeoHead from './components/common/SeoHead'
 import Navigation from './components/common/Navigation'
 import Footer from './components/common/Footer'
 import LightBloom from './components/common/LightBloom'
-import ScrollWaveField from './components/common/ScrollWaveField'
 import PageVideoBackdrop from './components/common/PageVideoBackdrop'
 import SplashScreen from './components/common/SplashScreen'
 import Breadcrumbs from './components/common/Breadcrumbs'
@@ -148,17 +147,6 @@ const AppShell = () => {
   return (
     <GlassShatterProvider>
       <div className={(isBuilderPage || isWorkspace || isLabsPortal || isAdminPortal) ? 'h-screen overflow-hidden' : 'relative min-h-screen bg-[#f8fafc] text-slate-900 isolation-isolate'}>
-        <div className="fixed inset-0 z-0 pointer-events-none" data-glass-shatter-ignore="true" aria-hidden="true">
-          <ScrollWaveField
-            background="transparent"
-            colors={['#2563EB', '#7C3AED', '#0A2A43']}
-            density={105}
-            dotSize={2.8}
-            scatter={108}
-            cameraHeight={50}
-            alphaScale={0.65}
-          />
-        </div>
         {hasPageVideoBackdrop && (
           <div className="fixed inset-0 z-0" data-glass-shatter-ignore="true">
             <PageVideoBackdrop src="/video1.mp4" videoClassName="opacity-[0.16]" />

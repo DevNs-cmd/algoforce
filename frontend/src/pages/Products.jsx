@@ -103,7 +103,7 @@ const Products = () => {
   const CurrentIcon = current.icon
 
   return (
-    <div className="bg-transparent text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
+    <div className="bg-[#f8fafc] text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
       <SeoHead 
         title="Products & Engineering Platforms | AlgoForce" 
         description="Explore AlgoForce's verified software solutions: TallyGPT Finance AI, FactoryGPT, CiteRank GEO, and our Crucible Engineering Accelerators."

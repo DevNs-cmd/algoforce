@@ -139,7 +139,7 @@ const SelectedProductsSection = () => {
 
   return (
     <div ref={ref}>
-      <SectionCanvas id="products" outerClassName="bg-transparent py-5 sm:py-7">
+      <SectionCanvas id="products" outerClassName="bg-white py-5 sm:py-7">
         <SectionHeader
           badge="Products & R&D"
           titlePrimary="Products & Technology"

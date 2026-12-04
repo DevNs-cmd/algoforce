@@ -94,7 +94,7 @@ const IndustrySolutionsSection = () => {
       }}
       data-follow-text-scope="true"
     >
-      <SectionCanvas outerClassName="bg-transparent py-5 sm:py-7">
+      <SectionCanvas outerClassName="bg-white py-5 sm:py-7">
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           animate={prefersReducedMotion || inView ? { opacity: 1, y: 0 } : {}}

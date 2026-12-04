@@ -76,7 +76,7 @@ const Contact = () => {
   }
 
   return (
-    <div className="bg-transparent text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
+    <div className="bg-[#f8fafc] text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
       <SeoHead 
         title="Discuss Your Technology Requirement | AlgoForce" 
         description="Connect with AlgoForce to discuss your custom software engineering, ERP integration, admission portal, or partnership requirements."

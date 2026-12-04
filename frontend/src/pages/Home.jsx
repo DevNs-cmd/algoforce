@@ -12,7 +12,7 @@ import FinalRequirementCTA from '../components/sections/FinalRequirementCTA'
 
 const Home = () => {
   return (
-    <div className="overflow-x-hidden bg-transparent text-slate-900">
+    <div className="overflow-x-hidden bg-white text-slate-900">
       <SeoHead path="/" />
 
       {/* 1. PROFESSIONAL HERO — Brand positioning & background video slider */}

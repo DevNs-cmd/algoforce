@@ -86,7 +86,7 @@ const PartnershipEcosystemSection = () => {
 
   return (
     <div ref={ref}>
-      <SectionCanvas outerClassName="bg-transparent py-5 sm:py-7">
+      <SectionCanvas outerClassName="bg-white py-5 sm:py-7">
         <SectionHeader
           badge="Partnerships"
           titlePrimary="Work With AlgoForce"

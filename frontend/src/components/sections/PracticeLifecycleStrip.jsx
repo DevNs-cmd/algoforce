@@ -12,8 +12,8 @@ const PILLARS = [
 
 const PracticeLifecycleStrip = () => {
   return (
-    <div className="w-full bg-transparent py-3 sm:py-4 px-4 sm:px-8 lg:px-14 overflow-x-clip">
-      <div className="mx-auto max-w-[1220px] rounded-2xl bg-[#f8f9fb] border border-[#e3e8f0] px-4 sm:px-6 py-3.5 shadow-[0_2px_10px_-4px_rgba(10,42,67,0.05)]">
+    <div className="w-full bg-white py-3 sm:py-4 px-3 sm:px-5 lg:px-7 overflow-x-clip">
+      <div className="mx-auto max-w-[1400px] rounded-2xl bg-[#f8f9fb] border border-[#e3e8f0] px-4 sm:px-6 py-3.5 shadow-[0_2px_10px_-4px_rgba(10,42,67,0.05)]">
         <div className="flex flex-col xl:flex-row items-center justify-between gap-3.5 text-xs">
           {/* Left Identity Statement */}
           <div className="flex items-center gap-2.5 text-center xl:text-left">
