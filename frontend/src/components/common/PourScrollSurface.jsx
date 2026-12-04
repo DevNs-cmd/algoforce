@@ -20,7 +20,7 @@ function drawStillPourFrame(ctx, width, height) {
   ctx.fillStyle = baseGrad
   ctx.fillRect(0, 0, width, height)
 
-  const waterTop = height * 0.34
+  const waterTop = height * 0.36
 
   // Back purple-indigo wave
   ctx.beginPath()
@@ -28,16 +28,18 @@ function drawStillPourFrame(ctx, width, height) {
   for (let x = 0; x <= width; x += 16) {
     const t = x / Math.max(1, width)
     const y =
-      waterTop +
-      Math.sin(t * Math.PI * 3.2 + 0.8) * 14 +
-      Math.cos(t * Math.PI * 1.6) * 7
+      waterTop -
+      10 +
+      Math.sin(t * Math.PI * 3.2 + 0.8) * 16 +
+      Math.cos(t * Math.PI * 1.6) * 8
     ctx.lineTo(x, y)
   }
   ctx.lineTo(width, height)
   ctx.closePath()
-  const backGrad = ctx.createLinearGradient(0, waterTop, 0, height)
-  backGrad.addColorStop(0, 'rgba(154, 77, 255, 0.10)')
-  backGrad.addColorStop(1, 'rgba(37, 99, 235, 0.08)')
+  const backGrad = ctx.createLinearGradient(0, waterTop - 16, 0, height)
+  backGrad.addColorStop(0, 'rgba(154, 77, 255, 0.24)')
+  backGrad.addColorStop(0.5, 'rgba(37, 99, 235, 0.20)')
+  backGrad.addColorStop(1, 'rgba(10, 42, 67, 0.16)')
   ctx.fillStyle = backGrad
   ctx.fill()
 
@@ -48,17 +50,17 @@ function drawStillPourFrame(ctx, width, height) {
     const t = x / Math.max(1, width)
     const y =
       waterTop +
-      10 +
-      Math.sin(t * Math.PI * 2.6 - 0.5) * 11 +
-      Math.cos(t * Math.PI * 4.2) * 4
+      8 +
+      Math.sin(t * Math.PI * 2.6 - 0.5) * 14 +
+      Math.cos(t * Math.PI * 4.2) * 5
     ctx.lineTo(x, y)
   }
   ctx.lineTo(width, height)
   ctx.closePath()
   const frontGrad = ctx.createLinearGradient(0, waterTop, 0, height)
-  frontGrad.addColorStop(0, 'rgba(219, 234, 254, 0.72)')
-  frontGrad.addColorStop(0.55, 'rgba(232, 240, 254, 0.84)')
-  frontGrad.addColorStop(1, 'rgba(224, 234, 252, 0.94)')
+  frontGrad.addColorStop(0, 'rgba(59, 130, 246, 0.34)')
+  frontGrad.addColorStop(0.45, 'rgba(37, 99, 235, 0.26)')
+  frontGrad.addColorStop(1, 'rgba(10, 42, 67, 0.22)')
   ctx.fillStyle = frontGrad
   ctx.fill()
 
@@ -68,14 +70,14 @@ function drawStillPourFrame(ctx, width, height) {
     const t = x / Math.max(1, width)
     const y =
       waterTop +
-      10 +
-      Math.sin(t * Math.PI * 2.6 - 0.5) * 11 +
-      Math.cos(t * Math.PI * 4.2) * 4
+      8 +
+      Math.sin(t * Math.PI * 2.6 - 0.5) * 14 +
+      Math.cos(t * Math.PI * 4.2) * 5
     if (x === 0) ctx.moveTo(x, y)
     else ctx.lineTo(x, y)
   }
-  ctx.lineWidth = 2
-  ctx.strokeStyle = 'rgba(37, 99, 235, 0.28)'
+  ctx.lineWidth = 3
+  ctx.strokeStyle = 'rgba(37, 99, 235, 0.58)'
   ctx.stroke()
 }
 
@@ -100,7 +102,7 @@ const PourScrollSurface = ({ children, className = '' }) => {
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    if (mode === 'static' || reduced) {
+    if (mode === 'still' || mode === 'reduced' || reduced) {
       setIsStatic(true)
       const ctx = canvas.getContext('2d')
       if (!ctx) return undefined
@@ -295,15 +297,15 @@ const PourScrollSurface = ({ children, className = '' }) => {
       const colStep = width / (WAVE_COLS - 1)
 
       // Subtle vertical pour stream from top center while scroll energy is active
-      if (pourEnergy > 0.04 && waterTop > 12) {
-        const streamX = width * 0.5 + Math.sin(time * 3) * 6
-        const streamW = 4 + pourEnergy * 10
+      if (pourEnergy > 0.03 && waterTop > 12) {
+        const streamX = width * 0.5 + Math.sin(time * 3) * 8
+        const streamW = 6 + pourEnergy * 16
         const streamGrad = ctx.createLinearGradient(0, 0, 0, waterTop)
-        streamGrad.addColorStop(0, `rgba(154, 77, 255, ${(pourEnergy * 0.14).toFixed(3)})`)
-        streamGrad.addColorStop(1, `rgba(37, 99, 235, ${(pourEnergy * 0.22).toFixed(3)})`)
+        streamGrad.addColorStop(0, `rgba(154, 77, 255, ${(pourEnergy * 0.34).toFixed(3)})`)
+        streamGrad.addColorStop(1, `rgba(37, 99, 235, ${(pourEnergy * 0.48).toFixed(3)})`)
         ctx.fillStyle = streamGrad
         ctx.beginPath()
-        ctx.roundRect(streamX - streamW * 0.5, 0, streamW, waterTop + 8, streamW * 0.5)
+        ctx.roundRect(streamX - streamW * 0.5, 0, streamW, waterTop + 10, streamW * 0.5)
         ctx.fill()
       }
 
@@ -313,16 +315,16 @@ const PourScrollSurface = ({ children, className = '' }) => {
       for (let i = 0; i < WAVE_COLS; i += 1) {
         const x = i * colStep
         const t = i / (WAVE_COLS - 1)
-        const ambient = Math.sin(t * 7.2 - time * 1.25) * 6 + Math.cos(t * 3.8 + time * 0.8) * 4
-        const y = waterTop - 8 + ambient - waveH[i] * 0.45
+        const ambient = Math.sin(t * 7.2 - time * 1.35) * 10 + Math.cos(t * 3.8 + time * 0.9) * 6
+        const y = waterTop - 12 + ambient - waveH[i] * 0.55
         ctx.lineTo(x, y)
       }
       ctx.lineTo(width, height)
       ctx.closePath()
-      const backGrad = ctx.createLinearGradient(0, waterTop - 20, 0, height)
-      backGrad.addColorStop(0, 'rgba(154, 77, 255, 0.11)')
-      backGrad.addColorStop(0.45, 'rgba(37, 99, 235, 0.09)')
-      backGrad.addColorStop(1, 'rgba(10, 42, 67, 0.05)')
+      const backGrad = ctx.createLinearGradient(0, waterTop - 24, 0, height)
+      backGrad.addColorStop(0, 'rgba(154, 77, 255, 0.26)')
+      backGrad.addColorStop(0.45, 'rgba(37, 99, 235, 0.22)')
+      backGrad.addColorStop(1, 'rgba(10, 42, 67, 0.16)')
       ctx.fillStyle = backGrad
       ctx.fill()
 
@@ -332,16 +334,16 @@ const PourScrollSurface = ({ children, className = '' }) => {
       for (let i = 0; i < WAVE_COLS; i += 1) {
         const x = i * colStep
         const t = i / (WAVE_COLS - 1)
-        const ambient = Math.sin(t * 5.6 + time * 1.55) * 5
+        const ambient = Math.sin(t * 5.6 + time * 1.65) * 9
         const y = waterTop + ambient + waveH[i]
         ctx.lineTo(x, y)
       }
       ctx.lineTo(width, height)
       ctx.closePath()
       const liquidGrad = ctx.createLinearGradient(0, waterTop, 0, height)
-      liquidGrad.addColorStop(0, 'rgba(219, 234, 254, 0.72)')
-      liquidGrad.addColorStop(0.5, 'rgba(234, 242, 253, 0.85)')
-      liquidGrad.addColorStop(1, 'rgba(225, 236, 253, 0.94)')
+      liquidGrad.addColorStop(0, 'rgba(59, 130, 246, 0.36)')
+      liquidGrad.addColorStop(0.45, 'rgba(37, 99, 235, 0.28)')
+      liquidGrad.addColorStop(1, 'rgba(10, 42, 67, 0.24)')
       ctx.fillStyle = liquidGrad
       ctx.fill()
 
@@ -350,16 +352,16 @@ const PourScrollSurface = ({ children, className = '' }) => {
       for (let i = 0; i < WAVE_COLS; i += 1) {
         const x = i * colStep
         const t = i / (WAVE_COLS - 1)
-        const ambient = Math.sin(t * 5.6 + time * 1.55) * 5
+        const ambient = Math.sin(t * 5.6 + time * 1.65) * 9
         const y = waterTop + ambient + waveH[i]
         if (i === 0) ctx.moveTo(x, y)
         else ctx.lineTo(x, y)
       }
       const crestGrad = ctx.createLinearGradient(0, 0, width, 0)
-      crestGrad.addColorStop(0, 'rgba(37, 99, 235, 0.25)')
-      crestGrad.addColorStop(0.5, 'rgba(154, 77, 255, 0.34)')
-      crestGrad.addColorStop(1, 'rgba(37, 99, 235, 0.25)')
-      ctx.lineWidth = 2.2
+      crestGrad.addColorStop(0, 'rgba(37, 99, 235, 0.55)')
+      crestGrad.addColorStop(0.5, 'rgba(154, 77, 255, 0.65)')
+      crestGrad.addColorStop(1, 'rgba(37, 99, 235, 0.55)')
+      ctx.lineWidth = 3
       ctx.strokeStyle = crestGrad
       ctx.stroke()
 
@@ -372,8 +374,8 @@ const PourScrollSurface = ({ children, className = '' }) => {
           const bx = bubbleX[i] * width + Math.sin(time * 1.8 + i) * 8
           const by = waterTop + 18 + bubbleY[i] * (fillHeight - 24)
           ctx.beginPath()
-          ctx.arc(bx, by, bubbleR[i], 0, Math.PI * 2)
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(37, 99, 235, 0.14)' : 'rgba(154, 77, 255, 0.14)'
+          ctx.arc(bx, by, bubbleR[i] * 1.25, 0, Math.PI * 2)
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(37, 99, 235, 0.28)' : 'rgba(154, 77, 255, 0.26)'
           ctx.fill()
         }
       }

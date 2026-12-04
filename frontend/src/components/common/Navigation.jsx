@@ -63,8 +63,8 @@ const Navigation = () => {
   const [industriesOpen, setIndustriesOpen] = useState(false);
   const [liquidGlassEnabled] = useState(() => {
     if (typeof window === "undefined") return false;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    return !reduced && getGlassTransitionMode() !== "static";
+    const mode = getGlassTransitionMode();
+    return mode !== "still" && mode !== "reduced";
   });
   const location = useLocation();
   const servicesRef = useRef(null);
@@ -117,7 +117,7 @@ const Navigation = () => {
           <defs>
             <filter id="algoforce-nav-liquid-glass" x="-5%" y="-5%" width="110%" height="110%">
               <feTurbulence type="fractalNoise" baseFrequency="0.015 0.022" numOctaves="2" seed="3" result="noise" />
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
             </filter>
           </defs>
         </svg>
@@ -130,8 +130,8 @@ const Navigation = () => {
           style={
             liquidGlassEnabled && scrolled
               ? {
-                  backdropFilter: "blur(16px) saturate(175%) url(#algoforce-nav-liquid-glass)",
-                  WebkitBackdropFilter: "blur(16px) saturate(175%)",
+                  backdropFilter: "blur(9px) saturate(185%) url(#algoforce-nav-liquid-glass)",
+                  WebkitBackdropFilter: "blur(9px) saturate(185%)",
                 }
               : undefined
           }
@@ -141,7 +141,7 @@ const Navigation = () => {
             px-3 sm:px-5 py-2 rounded-full
             ${
               scrolled
-                ? "bg-white/78 border border-white/85 shadow-[0_10px_34px_rgba(10,42,67,0.12),inset_0_1px_0_rgba(255,255,255,0.95)]"
+                ? "bg-white/52 border border-white/85 shadow-[0_12px_36px_rgba(10,42,67,0.14),inset_0_1px_1px_rgba(255,255,255,0.95)]"
                 : "bg-white/92 backdrop-blur-xl border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.08)]"
             }
             transition-all duration-300 ease-out

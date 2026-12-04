@@ -229,7 +229,7 @@ const HowWeHelpLifecycle = () => {
           </div>
 
           {/* Dual-Surface Stage Spotlight Canvas */}
-          <div className="mb-8 rounded-[28px] sm:rounded-[32px] border border-[#e3e8f0] saas-canvas p-5 sm:p-8 lg:p-10 saas-card-elevation relative overflow-hidden">
+          <div className="mb-8 rounded-[28px] sm:rounded-[32px] border border-white/80 bg-white/72 backdrop-blur-md p-5 sm:p-8 lg:p-10 saas-card-elevation relative overflow-hidden">
             <div className="saas-dot-matrix absolute inset-0 pointer-events-none" aria-hidden="true" />
 
             <AnimatePresence mode="wait">

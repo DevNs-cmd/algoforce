@@ -16,13 +16,13 @@ function drawStillLiquidGlass(ctx, width, height) {
 
   // Soft static caustic glass highlights matching AlgoForce palette
   const g1 = ctx.createRadialGradient(width * 0.22, height * 0.25, 10, width * 0.22, height * 0.25, width * 0.45)
-  g1.addColorStop(0, 'rgba(37, 99, 235, 0.12)')
+  g1.addColorStop(0, 'rgba(37, 99, 235, 0.24)')
   g1.addColorStop(1, 'rgba(37, 99, 235, 0)')
   ctx.fillStyle = g1
   ctx.fillRect(0, 0, width, height)
 
   const g2 = ctx.createRadialGradient(width * 0.78, height * 0.65, 10, width * 0.78, height * 0.65, width * 0.42)
-  g2.addColorStop(0, 'rgba(154, 77, 255, 0.10)')
+  g2.addColorStop(0, 'rgba(154, 77, 255, 0.22)')
   g2.addColorStop(1, 'rgba(154, 77, 255, 0)')
   ctx.fillStyle = g2
   ctx.fillRect(0, 0, width, height)
@@ -33,12 +33,12 @@ function drawStillLiquidGlass(ctx, width, height) {
     ctx.beginPath()
     for (let x = 0; x <= width; x += 24) {
       const t = x / Math.max(1, width)
-      const y = yBase + Math.sin(t * Math.PI * 2.5 + i * 1.1) * 14
+      const y = yBase + Math.sin(t * Math.PI * 2.5 + i * 1.1) * 16
       if (x === 0) ctx.moveTo(x, y)
       else ctx.lineTo(x, y)
     }
-    ctx.lineWidth = 1.5
-    ctx.strokeStyle = i === 1 ? 'rgba(154, 77, 255, 0.14)' : 'rgba(37, 99, 235, 0.12)'
+    ctx.lineWidth = 2.4
+    ctx.strokeStyle = i === 1 ? 'rgba(154, 77, 255, 0.28)' : 'rgba(37, 99, 235, 0.24)'
     ctx.stroke()
   }
 }
@@ -66,7 +66,7 @@ const LiquidGlassSurface = ({ children, className = '' }) => {
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    if (mode === 'static' || reduced) {
+    if (mode === 'still' || mode === 'reduced' || reduced) {
       setIsStatic(true)
       const ctx = canvas.getContext('2d')
       if (!ctx) return undefined
@@ -184,8 +184,8 @@ const LiquidGlassSurface = ({ children, className = '' }) => {
       const cy1 = height * (0.3 + Math.sin(time + scrollPhase) * 0.08)
       const r1 = Math.max(width, height) * 0.42
       const g1 = ctx.createRadialGradient(cx1, cy1, 0, cx1, cy1, r1)
-      g1.addColorStop(0, 'rgba(37, 99, 235, 0.14)')
-      g1.addColorStop(0.55, 'rgba(37, 99, 235, 0.04)')
+      g1.addColorStop(0, 'rgba(37, 99, 235, 0.24)')
+      g1.addColorStop(0.55, 'rgba(37, 99, 235, 0.08)')
       g1.addColorStop(1, 'rgba(37, 99, 235, 0)')
       ctx.fillStyle = g1
       ctx.fillRect(0, 0, width, height)
@@ -194,8 +194,8 @@ const LiquidGlassSurface = ({ children, className = '' }) => {
       const cy2 = height * (0.64 + Math.cos(time * 0.9 - scrollPhase) * 0.08)
       const r2 = Math.max(width, height) * 0.38
       const g2 = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, r2)
-      g2.addColorStop(0, 'rgba(154, 77, 255, 0.12)')
-      g2.addColorStop(0.6, 'rgba(154, 77, 255, 0.03)')
+      g2.addColorStop(0, 'rgba(154, 77, 255, 0.22)')
+      g2.addColorStop(0.6, 'rgba(154, 77, 255, 0.06)')
       g2.addColorStop(1, 'rgba(154, 77, 255, 0)')
       ctx.fillStyle = g2
       ctx.fillRect(0, 0, width, height)
@@ -207,17 +207,17 @@ const LiquidGlassSurface = ({ children, className = '' }) => {
         for (let x = 0; x <= width; x += 28) {
           const t = x / Math.max(1, width)
           const bend =
-            Math.sin(t * Math.PI * 2.4 + time * 0.85 + scrollPhase * 1.6 + i * 0.9) * 16 +
-            Math.cos(t * Math.PI * 4.0 - scrollPhase * 1.1) * 6
-          const y = yBase + bend + (pointerY - 0.5) * 14
+            Math.sin(t * Math.PI * 2.4 + time * 0.85 + scrollPhase * 1.6 + i * 0.9) * 18 +
+            Math.cos(t * Math.PI * 4.0 - scrollPhase * 1.1) * 7
+          const y = yBase + bend + (pointerY - 0.5) * 16
           if (x === 0) ctx.moveTo(x, y)
           else ctx.lineTo(x, y)
         }
-        ctx.lineWidth = i % 2 === 0 ? 1.8 : 1.2
+        ctx.lineWidth = i % 2 === 0 ? 2.6 : 1.8
         ctx.strokeStyle =
           i % 2 === 0
-            ? 'rgba(37, 99, 235, 0.13)'
-            : 'rgba(154, 77, 255, 0.12)'
+            ? 'rgba(37, 99, 235, 0.26)'
+            : 'rgba(154, 77, 255, 0.24)'
         ctx.stroke()
       }
 
@@ -258,7 +258,7 @@ const LiquidGlassSurface = ({ children, className = '' }) => {
               <feDisplacementMap
                 in="SourceGraphic"
                 in2="noise"
-                scale="6"
+                scale="14"
                 xChannelSelector="R"
                 yChannelSelector="G"
               />
