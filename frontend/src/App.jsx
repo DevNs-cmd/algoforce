@@ -6,6 +6,7 @@ import SeoHead from './components/common/SeoHead'
 
 import Navigation from './components/common/Navigation'
 import Footer from './components/common/Footer'
+import LightBloom from './components/common/LightBloom'
 import PageVideoBackdrop from './components/common/PageVideoBackdrop'
 import SplashScreen from './components/common/SplashScreen'
 import Breadcrumbs from './components/common/Breadcrumbs'
@@ -231,6 +232,23 @@ const AppShell = () => {
           </Routes>
         </Suspense>
 
+        {!hideMarketingShells && (
+          <section
+            aria-label="AlgoForce Light Bloom"
+            className="relative w-full h-[220px] sm:h-[280px] md:h-[320px] overflow-hidden border-t border-[#e3e8f0]"
+          >
+            <LightBloom
+              variant="shafts"
+              direction="bottom"
+              background="#0A2A43"
+              baseColor="#6B2BF5"
+              accentColor="#EFE6FF"
+              speed={100}
+              hover={114}
+              className="h-full w-full"
+            />
+          </section>
+        )}
         {!hideMarketingShells && <Footer />}
       </main>
       {!hideMarketingShells && (
