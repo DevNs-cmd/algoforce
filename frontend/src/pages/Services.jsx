@@ -171,7 +171,7 @@ const Services = () => {
   const CurrentIcon = current.icon
 
   return (
-    <div className="bg-[#f8fafc] text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
+    <div className="bg-transparent text-slate-900 pt-28 sm:pt-36 pb-24 overflow-hidden">
       <SeoHead 
         title="Services & Technology Divisions | AlgoForce" 
         description="Explore AlgoForce's six integrated technology divisions: Technology Consulting, Software Engineering, AI & Automation, Enterprise Solutions, Managed Services, and Products & R&D."

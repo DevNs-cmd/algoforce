@@ -7,6 +7,7 @@ import SeoHead from './components/common/SeoHead'
 import Navigation from './components/common/Navigation'
 import Footer from './components/common/Footer'
 import LightBloom from './components/common/LightBloom'
+import ScrollWaveField from './components/common/ScrollWaveField'
 import PageVideoBackdrop from './components/common/PageVideoBackdrop'
 import SplashScreen from './components/common/SplashScreen'
 import Breadcrumbs from './components/common/Breadcrumbs'
@@ -147,6 +148,17 @@ const AppShell = () => {
   return (
     <GlassShatterProvider>
       <div className={(isBuilderPage || isWorkspace || isLabsPortal || isAdminPortal) ? 'h-screen overflow-hidden' : 'relative min-h-screen bg-[#f8fafc] text-slate-900 isolation-isolate'}>
+        <div className="fixed inset-0 z-0 pointer-events-none" data-glass-shatter-ignore="true" aria-hidden="true">
+          <ScrollWaveField
+            background="transparent"
+            colors={['#2563EB', '#7C3AED', '#0A2A43']}
+            density={105}
+            dotSize={2.8}
+            scatter={108}
+            cameraHeight={50}
+            alphaScale={0.65}
+          />
+        </div>
         {hasPageVideoBackdrop && (
           <div className="fixed inset-0 z-0" data-glass-shatter-ignore="true">
             <PageVideoBackdrop src="/video1.mp4" videoClassName="opacity-[0.16]" />
@@ -235,27 +247,27 @@ const AppShell = () => {
         {!hideMarketingShells && (
           <section
             aria-label="AlgoForce Light Bloom"
-            className="relative w-full h-[115px] sm:h-[140px] md:h-[165px] overflow-hidden bg-gradient-to-b from-white via-white to-[#f8f9fb]"
+            className="relative w-full h-[180px] sm:h-[220px] md:h-[260px] overflow-hidden bg-gradient-to-b from-white via-white to-[#f8f9fb]"
           >
             <div
               className="absolute inset-0"
               style={{
-                maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 32%, black 68%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 32%, black 68%, transparent 100%)',
+                maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.82) 28%, black 78%, transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.82) 28%, black 78%, transparent 100%)',
               }}
             >
               <LightBloom
                 variant="shafts"
                 direction="bottom"
                 background="#f8faff"
-                baseColor="#8B5CF6"
-                accentColor="#3B82F6"
+                baseColor="#7C3AED"
+                accentColor="#2563EB"
                 speed={100}
                 hover={114}
-                light={{ rise: 72, spread: 80 }}
-                shafts={{ count: 16, amount: 65, drift: 75 }}
+                light={{ rise: 92, spread: 78 }}
+                shafts={{ count: 17, amount: 78, drift: 79 }}
                 finish={{ grain: 6, vignette: 0 }}
-                className="h-full w-full opacity-55"
+                className="h-full w-full opacity-75"
               />
             </div>
           </section>
