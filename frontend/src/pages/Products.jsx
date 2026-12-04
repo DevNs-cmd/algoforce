@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Brain, Factory, Search, Cpu, ArrowRight, CheckCircle2, ShieldCheck, Sparkles, AlertCircle } from 'lucide-react'
 import SeoHead from '../components/common/SeoHead'
+import PondRippleSurface from '../components/common/PondRippleSurface'
+import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
 
 const VERIFIED_PRODUCTS = [
   {
@@ -109,28 +111,32 @@ const Products = () => {
 
       <div className="max-w-6xl mx-auto px-6">
         {/* Header Hero */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-t border-t-white border-b-2 border-b-slate-200 border-x border-slate-200 shadow-[0_4px_10px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)] mb-4">
-            <Cpu size={15} className="text-[#092941]" />
-            <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
-              Proprietary Technology & IP
-            </span>
+        <PondRippleSurface className="rounded-[28px] sm:rounded-[32px] border border-[#dce6f5] shadow-[0_14px_38px_-12px_rgba(9,41,65,0.1)] px-6 py-12 sm:py-16 mb-16">
+          <div className="text-center max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-t border-t-white border-b-2 border-b-slate-200 border-x border-slate-200 shadow-[0_4px_10px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)] mb-4">
+              <Cpu size={15} className="text-[#092941]" />
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
+                Proprietary Technology & IP
+              </span>
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
+              Verified Software Products &{' '}
+              <span className="font-serif italic font-normal text-purple-900 block sm:inline">
+                Engineering Platforms.
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
+              In addition to custom client software engineering, AlgoForce develops specialized software platforms and internal accelerators to solve recurring operational problems.
+            </p>
           </div>
+        </PondRippleSurface>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
-            Verified Software Products &{' '}
-            <span className="font-serif italic font-normal text-purple-900 block sm:inline">
-              Engineering Platforms.
-            </span>
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            In addition to custom client software engineering, AlgoForce develops specialized software platforms and internal accelerators to solve recurring operational problems.
-          </p>
-        </div>
-
-        {/* 3D Tactile Product Tab Switcher */}
-        <div className="flex items-center justify-center mb-8 overflow-x-auto pb-2 scrollbar-hide">
+        {/* Silk Drape Product Showcase */}
+        <SilkDrapeSurface className="rounded-[28px] sm:rounded-[32px] border border-slate-200/80 shadow-[0_18px_45px_-14px_rgba(9,41,65,0.1)] p-5 sm:p-8 md:p-10 mb-16">
+          {/* 3D Tactile Product Tab Switcher */}
+          <div className="flex items-center justify-center mb-8 overflow-x-auto pb-2 scrollbar-hide">
           <div className="inline-flex p-2 rounded-2xl bg-gradient-to-b from-slate-200/90 to-slate-300/80 border-t border-t-white/80 border-b-2 border-b-slate-400/50 border-x border-slate-300/90 shadow-[inset_0_3px_8px_rgba(9,41,65,0.12),inset_0_1px_2px_rgba(0,0,0,0.08),0_2px_4px_rgba(255,255,255,0.9)] backdrop-blur-md">
             {VERIFIED_PRODUCTS.map((prod, idx) => {
               const Icon = prod.icon
@@ -250,6 +256,7 @@ const Products = () => {
             </motion.div>
           </AnimatePresence>
         </div>
+        </SilkDrapeSurface>
 
         {/* Custom Engineering Callout */}
         <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-white via-slate-50 to-white border-t-2 border-t-white border-b-4 border-b-slate-300 border-x border-slate-200 shadow-[0_16px_35px_-4px_rgba(9,41,65,0.1),inset_0_1px_0_rgba(255,255,255,1)] flex flex-col md:flex-row items-center justify-between gap-6">

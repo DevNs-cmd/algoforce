@@ -2,6 +2,8 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Factory, GraduationCap, ShoppingBag, Truck, Stethoscope, Briefcase, ArrowRight, CheckCircle2, ShieldCheck, Layers } from 'lucide-react'
 import SeoHead from '../components/common/SeoHead'
+import PondRippleSurface from '../components/common/PondRippleSurface'
+import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
 
 const INDUSTRIES = [
   {
@@ -126,28 +128,31 @@ const Industries = () => {
 
       <div className="max-w-6xl mx-auto px-6">
         {/* Header Hero */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-t border-t-white border-b-2 border-b-slate-200 border-x border-slate-200 shadow-[0_4px_10px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)] mb-4">
-            <Layers size={14} className="text-[#092941]" />
-            <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
-              Domain-Specific Solutions
-            </span>
+        <PondRippleSurface className="rounded-[28px] sm:rounded-[32px] border border-[#dce6f5] shadow-[0_14px_38px_-12px_rgba(9,41,65,0.1)] px-6 py-12 sm:py-16 mb-16">
+          <div className="text-center max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-t border-t-white border-b-2 border-b-slate-200 border-x border-slate-200 shadow-[0_4px_10px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)] mb-4">
+              <Layers size={14} className="text-[#092941]" />
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
+                Domain-Specific Solutions
+              </span>
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
+              Software Built for Your{' '}
+              <span className="font-serif italic font-normal text-purple-900 block sm:inline">
+                Operational Reality.
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
+              Technology succeeds when it respects industry-specific workflows, terminology, and operational constraints. Explore our tailored engineering architectures across key sectors.
+            </p>
           </div>
-
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
-            Software Built for Your{' '}
-            <span className="font-serif italic font-normal text-purple-900 block sm:inline">
-              Operational Reality.
-            </span>
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            Technology succeeds when it respects industry-specific workflows, terminology, and operational constraints. Explore our tailored engineering architectures across key sectors.
-          </p>
-        </div>
+        </PondRippleSurface>
 
         {/* Priority Industries Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+        <SilkDrapeSurface className="rounded-[28px] sm:rounded-[32px] border border-slate-200/80 shadow-[0_18px_45px_-14px_rgba(9,41,65,0.1)] p-5 sm:p-8 md:p-10 mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {INDUSTRIES.map((ind) => {
             const Icon = ind.icon
             return (
@@ -219,7 +224,8 @@ const Industries = () => {
               </div>
             )
           })}
-        </div>
+          </div>
+        </SilkDrapeSurface>
 
         {/* Custom Sector Inquiries CTA */}
         <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-white via-slate-50 to-white border-t-2 border-t-white border-b-4 border-b-slate-300 border-x border-slate-200 shadow-[0_16px_35px_-4px_rgba(9,41,65,0.1),inset_0_1px_0_rgba(255,255,255,1)] flex flex-col md:flex-row items-center justify-between gap-6">

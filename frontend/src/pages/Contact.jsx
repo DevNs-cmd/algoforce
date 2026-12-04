@@ -4,6 +4,8 @@ import { submitContact } from '../services/api'
 import { Phone, Mail, MapPin, CheckCircle2, Building2, GraduationCap, Handshake, MessageSquare, Send, ShieldCheck, ArrowRight } from 'lucide-react'
 import { FaWhatsapp } from 'react-icons/fa6'
 import SeoHead from '../components/common/SeoHead'
+import PondRippleSurface from '../components/common/PondRippleSurface'
+import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
 
 const AUDIENCE_TABS = [
   { id: 'business', label: 'Commercial Business', icon: Building2, defaultDesc: 'Custom software, ERP integration, workflow automation, or enterprise web/mobile apps.' },
@@ -82,28 +84,31 @@ const Contact = () => {
 
       <div className="max-w-6xl mx-auto px-6">
         {/* Header Hero */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-t border-t-white border-b-2 border-b-slate-200 border-x border-slate-200 shadow-[0_4px_10px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)] mb-4">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
-              Consultation & Inquiries
-            </span>
+        <PondRippleSurface className="rounded-[28px] sm:rounded-[32px] border border-[#dce6f5] shadow-[0_14px_38px_-12px_rgba(9,41,65,0.1)] px-6 py-12 sm:py-16 mb-14">
+          <div className="text-center max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-t border-t-white border-b-2 border-b-slate-200 border-x border-slate-200 shadow-[0_4px_10px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)] mb-4">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
+                Consultation & Inquiries
+              </span>
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
+              Discuss Your Requirement.{' '}
+              <span className="font-serif italic font-normal text-purple-900 block sm:inline">
+                Start with Clarity.
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
+              Whether you are planning a new software platform, integrating your ERP and business databases, or exploring a delivery partnership, our senior team is ready to assist.
+            </p>
           </div>
-
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
-            Discuss Your Requirement.{' '}
-            <span className="font-serif italic font-normal text-purple-900 block sm:inline">
-              Start with Clarity.
-            </span>
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            Whether you are planning a new software platform, integrating your ERP and business databases, or exploring a delivery partnership, our senior team is ready to assist.
-          </p>
-        </div>
+        </PondRippleSurface>
 
         {/* 3D Main Section Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-16">
+        <SilkDrapeSurface className="rounded-[28px] sm:rounded-[32px] border border-slate-200/80 shadow-[0_18px_45px_-14px_rgba(9,41,65,0.1)] p-5 sm:p-8 md:p-10 mb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           
           {/* Left Column: Direct Communication Channels & Credentials */}
           <div className="lg:col-span-5 space-y-6">
@@ -393,6 +398,7 @@ const Contact = () => {
           </div>
 
         </div>
+        </SilkDrapeSurface>
 
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useInView } from 'react-intersection-observer'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Database, Factory, Globe, Cpu, Check, ChevronRight, Lock, Terminal } from 'lucide-react'
 import { SectionCanvas, SectionHeader, FolderTabEar } from './sectionPrimitives'
+import LiquidGlassSurface from '../common/LiquidGlassSurface'
 
 const PRODUCTS = [
   {
@@ -147,9 +148,14 @@ const SelectedProductsSection = () => {
           inView={inView}
         />
 
+        {/* Sleek Liquid-Glass Dock-Style Switcher & Spotlight */}
+        <LiquidGlassSurface className="rounded-[28px] sm:rounded-[32px] border border-[#dce6f5] shadow-[0_18px_45px_-14px_rgba(10,42,67,0.1)] p-5 sm:p-8 lg:p-10 mb-8">
         {/* Sleek Dock-Style Switcher */}
         <div className="flex items-center justify-center mb-8 overflow-x-auto pb-2 scrollbar-hide max-w-full">
-          <div className="inline-flex p-1.5 rounded-2xl saas-tab-tray gap-1.5">
+          <div
+            className="inline-flex p-1.5 rounded-2xl bg-white/70 border border-white/80 shadow-[0_10px_28px_-10px_rgba(10,42,67,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] gap-1.5"
+            style={{ backdropFilter: 'var(--liquid-glass-filter, none) blur(14px) saturate(165%)', WebkitBackdropFilter: 'blur(14px) saturate(165%)' }}
+          >
             {PRODUCTS.map((prod, idx) => {
               const Icon = prod.icon
               const isActive = activeTab === idx
@@ -181,7 +187,7 @@ const SelectedProductsSection = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="relative rounded-[26px] bg-white border border-[#dce3ec] p-6 sm:p-9 lg:p-10 saas-card-elevation"
+              className="relative rounded-[26px] bg-white/84 backdrop-blur-xl border border-white/90 p-6 sm:p-9 lg:p-10 saas-card-elevation"
             >
               <FolderTabEar />
 
@@ -295,6 +301,7 @@ const SelectedProductsSection = () => {
             </motion.div>
           </AnimatePresence>
         </div>
+        </LiquidGlassSurface>
 
         {/* View Portfolio Link */}
         <div className="text-center">

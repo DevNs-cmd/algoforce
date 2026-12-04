@@ -134,8 +134,8 @@ const PondRippleSurface = ({ children, className = '' }) => {
     const handleTouchStart = (e) => {
       const touch = e.touches?.[0]
       if (!touch) return
-      const rect = container.getBoundingClientRect()
       disturb(touch.clientX - rect.left, touch.clientY - rect.top, 5, 360)
+      const rect = container.getBoundingClientRect()
       lastX = touch.clientX - rect.left
       lastY = touch.clientY - rect.top
     }

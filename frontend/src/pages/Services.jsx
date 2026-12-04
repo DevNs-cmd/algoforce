@@ -16,6 +16,8 @@ import {
   Database
 } from 'lucide-react'
 import SeoHead from '../components/common/SeoHead'
+import PondRippleSurface from '../components/common/PondRippleSurface'
+import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
 
 const DIVISIONS_DETAIL = [
   {
@@ -177,28 +179,32 @@ const Services = () => {
 
       <div className="max-w-7xl mx-auto px-6">
         {/* Header Hero */}
-        <div className="text-center max-w-4xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs mb-4">
-            <span className="w-2 h-2 rounded-full bg-[#092941]" />
-            <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
-              Six Practice Divisions • Unified Partner
-            </span>
+        <PondRippleSurface className="rounded-[28px] sm:rounded-[32px] border border-[#dce6f5] shadow-[0_14px_38px_-12px_rgba(9,41,65,0.1)] px-6 py-12 sm:py-16 mb-14">
+          <div className="text-center max-w-4xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs mb-4">
+              <span className="w-2 h-2 rounded-full bg-[#092941]" />
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
+                Six Practice Divisions • Unified Partner
+              </span>
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
+              Full-Spectrum Digital Engineering.{' '}
+              <span className="font-serif italic font-normal text-purple-900 block sm:inline">
+                From Problem to Progress.
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+              AlgoForce provides the full continuum of technology capabilities. Whether you need strategic architecture, custom application development, enterprise integration, or ongoing support, our divisions operate as one cohesive team.
+            </p>
           </div>
+        </PondRippleSurface>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
-            Full-Spectrum Digital Engineering.{' '}
-            <span className="font-serif italic font-normal text-purple-900 block sm:inline">
-              From Problem to Progress.
-            </span>
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            AlgoForce provides the full continuum of technology capabilities. Whether you need strategic architecture, custom application development, enterprise integration, or ongoing support, our divisions operate as one cohesive team.
-          </p>
-        </div>
-
-        {/* 3D Tactile Division Switcher */}
-        <div className="flex items-center justify-center mb-10 overflow-x-auto pb-2 scrollbar-hide">
+        {/* Silk Drape Interactive Division Showcase */}
+        <SilkDrapeSurface className="rounded-[28px] sm:rounded-[32px] border border-slate-200/80 shadow-[0_18px_45px_-14px_rgba(9,41,65,0.1)] p-5 sm:p-8 md:p-10 mb-14">
+          {/* 3D Tactile Division Switcher */}
+          <div className="flex items-center justify-center mb-10 overflow-x-auto pb-2 scrollbar-hide">
           <div className="inline-flex p-1.5 rounded-2xl bg-slate-200/70 border border-slate-300/80 shadow-[inset_0_2px_6px_rgba(0,0,0,0.08)] backdrop-blur-md">
             {DIVISIONS_DETAIL.map((d, idx) => {
               const Icon = d.icon
@@ -302,6 +308,7 @@ const Services = () => {
             </motion.div>
           </AnimatePresence>
         </div>
+        </SilkDrapeSurface>
 
         {/* Bottom Contact Strip */}
         <div className="p-8 rounded-3xl bg-[#092941] text-white flex flex-col md:flex-row items-center justify-between gap-6 max-w-5xl mx-auto shadow-2xl">

@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ArrowRight, Menu, X } from "lucide-react";
 import { rafThrottle } from "../../utils/performance";
+import { getGlassTransitionMode } from "../../utils/captureViewportSurface";
 
 const SERVICES_DROPDOWN = [
   { 
@@ -60,6 +61,11 @@ const Navigation = () => {
   const [scrolled, setScrolled] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [industriesOpen, setIndustriesOpen] = useState(false);
+  const [liquidGlassEnabled] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    return !reduced && getGlassTransitionMode() !== "static";
+  });
   const location = useLocation();
   const servicesRef = useRef(null);
   const industriesRef = useRef(null);
@@ -106,16 +112,38 @@ const Navigation = () => {
 
   return (
     <>
+      {liquidGlassEnabled && (
+        <svg className="fixed w-0 h-0 pointer-events-none" aria-hidden="true">
+          <defs>
+            <filter id="algoforce-nav-liquid-glass" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.015 0.022" numOctaves="2" seed="3" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+        </svg>
+      )}
       <div className="fixed top-2 sm:top-3 left-0 right-0 z-50 flex justify-center px-3 sm:px-4 pointer-events-none">
         <motion.nav
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.4 }}
+          style={
+            liquidGlassEnabled && scrolled
+              ? {
+                  backdropFilter: "blur(16px) saturate(175%) url(#algoforce-nav-liquid-glass)",
+                  WebkitBackdropFilter: "blur(16px) saturate(175%)",
+                }
+              : undefined
+          }
           className={`
             pointer-events-auto
             flex items-center justify-between
             px-3 sm:px-5 py-2 rounded-full
-            bg-white/94 backdrop-blur-xl border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.08)]
+            ${
+              scrolled
+                ? "bg-white/78 border border-white/85 shadow-[0_10px_34px_rgba(10,42,67,0.12),inset_0_1px_0_rgba(255,255,255,0.95)]"
+                : "bg-white/92 backdrop-blur-xl border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.08)]"
+            }
             transition-all duration-300 ease-out
             w-full max-w-6xl
           `}

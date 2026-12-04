@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Handshake, ArrowRight, CheckCircle2, ShieldCheck, Briefcase, Award, Sparkles, Send } from 'lucide-react'
 import SeoHead from '../components/common/SeoHead'
+import PondRippleSurface from '../components/common/PondRippleSurface'
+import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
 
 const PARTNERSHIP_MODELS = [
   {
@@ -125,28 +127,31 @@ const Partnerships = () => {
 
       <div className="max-w-6xl mx-auto px-6">
         {/* Header Hero */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-t border-t-white border-b-2 border-b-slate-200 border-x border-slate-200 shadow-[0_4px_10px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)] mb-4">
-            <Handshake size={15} className="text-[#092941]" />
-            <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
-              Partner Ecosystem
-            </span>
+        <PondRippleSurface className="rounded-[28px] sm:rounded-[32px] border border-[#dce6f5] shadow-[0_14px_38px_-12px_rgba(9,41,65,0.1)] px-6 py-12 sm:py-16 mb-16">
+          <div className="text-center max-w-3xl mx-auto">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-t border-t-white border-b-2 border-b-slate-200 border-x border-slate-200 shadow-[0_4px_10px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)] mb-4">
+              <Handshake size={15} className="text-[#092941]" />
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#092941]">
+                Partner Ecosystem
+              </span>
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
+              Deliver More.{' '}
+              <span className="font-serif italic font-normal text-purple-900 block sm:inline">
+                Scale With Confidence.
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
+              Whether you are a marketing agency needing custom backend development, a management consultancy needing AI implementation, or an IT reseller seeking referral commissions — AlgoForce provides reliable engineering execution under strict confidentiality.
+            </p>
           </div>
-
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#092941] tracking-tight mb-5">
-            Deliver More.{' '}
-            <span className="font-serif italic font-normal text-purple-900 block sm:inline">
-              Scale With Confidence.
-            </span>
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-            Whether you are a marketing agency needing custom backend development, a management consultancy needing AI implementation, or an IT reseller seeking referral commissions — AlgoForce provides reliable engineering execution under strict confidentiality.
-          </p>
-        </div>
+        </PondRippleSurface>
 
         {/* 5 Partnership Models Grid */}
-        <div className="space-y-8 mb-20">
+        <SilkDrapeSurface className="rounded-[28px] sm:rounded-[32px] border border-slate-200/80 shadow-[0_18px_45px_-14px_rgba(9,41,65,0.1)] p-5 sm:p-8 md:p-10 mb-20">
+          <div className="space-y-8">
           <div className="text-center mb-8">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#092941] bg-white px-3 py-1 rounded-md border border-slate-200 shadow-2xs">
               Five Structured Engagement Models
@@ -195,7 +200,8 @@ const Partnerships = () => {
               </div>
             ))}
           </div>
-        </div>
+          </div>
+        </SilkDrapeSurface>
 
         {/* Partnership Trust & NDA Guarantees */}
         <div className="p-8 sm:p-11 rounded-3xl bg-gradient-to-r from-white via-slate-50 to-white border-t-2 border-t-white border-b-4 border-b-slate-300 border-x border-slate-200 shadow-[0_16px_35px_-4px_rgba(9,41,65,0.1),inset_0_1px_0_rgba(255,255,255,1)] mb-20">
