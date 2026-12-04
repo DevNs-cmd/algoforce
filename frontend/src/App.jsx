@@ -6,7 +6,6 @@ import SeoHead from './components/common/SeoHead'
 
 import Navigation from './components/common/Navigation'
 import Footer from './components/common/Footer'
-import LightBloom from './components/common/LightBloom'
 import ScrollWaveField from './components/common/ScrollWaveField'
 import PageVideoBackdrop from './components/common/PageVideoBackdrop'
 import SplashScreen from './components/common/SplashScreen'
@@ -244,34 +243,6 @@ const AppShell = () => {
           </Routes>
         </Suspense>
 
-        {!hideMarketingShells && (
-          <section
-            aria-label="AlgoForce Light Bloom"
-            className="relative w-full h-[180px] sm:h-[220px] md:h-[260px] overflow-hidden bg-gradient-to-b from-white via-white to-[#f8f9fb]"
-          >
-            <div
-              className="absolute inset-0"
-              style={{
-                maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.82) 28%, black 78%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.82) 28%, black 78%, transparent 100%)',
-              }}
-            >
-              <LightBloom
-                variant="shafts"
-                direction="bottom"
-                background="#f8faff"
-                baseColor="#7C3AED"
-                accentColor="#2563EB"
-                speed={100}
-                hover={114}
-                light={{ rise: 92, spread: 78 }}
-                shafts={{ count: 17, amount: 78, drift: 79 }}
-                finish={{ grain: 6, vignette: 0 }}
-                className="h-full w-full opacity-75"
-              />
-            </div>
-          </section>
-        )}
         {!hideMarketingShells && <Footer />}
       </main>
       {!hideMarketingShells && (

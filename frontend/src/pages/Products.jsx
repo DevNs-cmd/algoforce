@@ -5,6 +5,7 @@ import { Brain, Factory, Search, Cpu, ArrowRight, CheckCircle2, ShieldCheck, Spa
 import SeoHead from '../components/common/SeoHead'
 import PondRippleSurface from '../components/common/PondRippleSurface'
 import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
+import CircularGallery from '../components/common/CircularGallery'
 
 const VERIFIED_PRODUCTS = [
   {
@@ -257,6 +258,32 @@ const Products = () => {
           </AnimatePresence>
         </div>
         </SilkDrapeSurface>
+
+        {/* Interactive 3D Circular Gallery */}
+        <div className="mb-16 rounded-[28px] sm:rounded-[32px] bg-gradient-to-b from-white via-[#f8fbff] to-[#eef4fc] border border-[#dce6f5] shadow-[0_18px_45px_-14px_rgba(9,41,65,0.12)] p-6 sm:p-8">
+          <div className="text-center max-w-2xl mx-auto mb-5">
+            <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#2563EB] block mb-1.5">
+              Interactive Showcase Ring
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#092941] tracking-tight mb-2">
+              Built for Teams Across Every Industry
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600">
+              Hover over the ring or scroll inside the frame to spin and zoom into the showcase.
+            </p>
+          </div>
+          <div className="h-[360px] sm:h-[440px] lg:h-[500px] w-full rounded-2xl overflow-hidden bg-white/75 border border-[#e3e8f0]">
+            <CircularGallery
+              background="transparent"
+              count={22}
+              ringRadius={215}
+              card={{ width: 52, height: 60, radius: 8 }}
+              zoom={4.5}
+              scrollSensitivity={5}
+              smoothing={10}
+            />
+          </div>
+        </div>
 
         {/* Custom Engineering Callout */}
         <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-white via-slate-50 to-white border-t-2 border-t-white border-b-4 border-b-slate-300 border-x border-slate-200 shadow-[0_16px_35px_-4px_rgba(9,41,65,0.1),inset_0_1px_0_rgba(255,255,255,1)] flex flex-col md:flex-row items-center justify-between gap-6">
