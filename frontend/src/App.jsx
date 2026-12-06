@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import { useEffect, useLayoutEffect, lazy, Suspense, useState } from 'react'
 import { HelmetProvider } from 'react-helmet-async'
 import { AuthProvider } from './contexts/AuthContext'
+import { ConsentProvider } from './contexts/ConsentContext'
 import SeoHead from './components/common/SeoHead'
 
 import Navigation from './components/common/Navigation'
@@ -11,6 +12,8 @@ import PageVideoBackdrop from './components/common/PageVideoBackdrop'
 import SplashScreen from './components/common/SplashScreen'
 import Breadcrumbs from './components/common/Breadcrumbs'
 import GlassShatterProvider from './components/common/GlassShatterTransition'
+import CookieConsentBanner from './components/common/CookieConsentBanner'
+import ProtectedRoute from './components/common/ProtectedRoute'
 import { ROUTE_IMPORTS } from './utils/routePreload'
 
 // ── Eagerly-loaded (above-the-fold, small pages) ──────────────────────────────
@@ -29,6 +32,9 @@ const RefundPolicy = lazy(ROUTE_IMPORTS['/refund-policy'])
 const CancellationPolicy = lazy(ROUTE_IMPORTS['/cancellation-policy'])
 const CookiePolicy = lazy(ROUTE_IMPORTS['/cookie-policy'])
 const AiPolicy = lazy(ROUTE_IMPORTS['/ai-policy'])
+const DataProtectionRights = lazy(() => import('./pages/DataProtectionRights'))
+const CertificateVerify = lazy(() => import('./pages/CertificateVerify'))
+const OperationsDashboard = lazy(() => import('./pages/OperationsDashboard'))
 const AIBuilder = lazy(() => import('./pages/AIBuilder'))
 const Academy = lazy(ROUTE_IMPORTS['/academy'])
 const Dashboard = lazy(() => import('./pages/Dashboard'))
@@ -214,20 +220,24 @@ const AppShell = () => {
             <Route path="/cancellation-policy" element={<CancellationPolicy />} />
             <Route path="/cookie-policy" element={<CookiePolicy />} />
             <Route path="/ai-policy" element={<AiPolicy />} />
+            <Route path="/data-protection" element={<DataProtectionRights />} />
+            <Route path="/verify-certificate" element={<CertificateVerify />} />
             <Route path="/ai-builder" element={<AIBuilder />} />
             <Route path="/nexus" element={<Nexus />} />
             <Route path="/academy" element={<Academy />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard" element={<ProtectedRoute loginPortal="client"><Dashboard /></ProtectedRoute>} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:id" element={<BlogPost />} />
             <Route path="/founder" element={<Founder />} />
             <Route path="/team" element={<Team />} />
             <Route path="/what-is-algoforce" element={<WhatIsAlgoForcePage />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/workspace/*" element={<Workspace />} />
-            <Route path="/client/*" element={<ClientPortal />} />
-            <Route path="/labs-portal/*" element={<LabsPortal />} />
-            <Route path="/admin/*" element={<AdminPortal />} />
+            <Route path="/workspace" element={<ProtectedRoute allowedRoles={['employee', 'intern', 'manager', 'admin']} loginPortal="staff"><OperationsDashboard /></ProtectedRoute>} />
+            <Route path="/workspace/tools/*" element={<ProtectedRoute allowedRoles={['employee', 'intern', 'manager', 'admin']} loginPortal="staff"><Workspace /></ProtectedRoute>} />
+            <Route path="/workspace/*" element={<ProtectedRoute allowedRoles={['employee', 'intern', 'manager', 'admin']} loginPortal="staff"><OperationsDashboard /></ProtectedRoute>} />
+            <Route path="/client/*" element={<ProtectedRoute loginPortal="client"><ClientPortal /></ProtectedRoute>} />
+            <Route path="/labs-portal/*" element={<ProtectedRoute allowedRoles={['intern', 'employee', 'manager', 'admin']} loginPortal="staff"><LabsPortal /></ProtectedRoute>} />
+            <Route path="/admin/*" element={<ProtectedRoute allowedRoles={['admin']} loginPortal="admin"><AdminPortal /></ProtectedRoute>} />
 
             {/* SEO Landing Pages */}
             <Route path="/ai-course" element={<AICourse />} />
@@ -250,6 +260,7 @@ const AppShell = () => {
           <DeferredMarketingWidgets />
         </div>
       )}
+      <CookieConsentBanner />
     </div>
     </GlassShatterProvider>
   )
@@ -259,9 +270,11 @@ function App() {
   return (
     <HelmetProvider>
       <AuthProvider>
-        <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <AppShell />
-        </Router>
+        <ConsentProvider>
+          <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <AppShell />
+          </Router>
+        </ConsentProvider>
       </AuthProvider>
     </HelmetProvider>
   )

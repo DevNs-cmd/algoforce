@@ -6,6 +6,8 @@ import { FaWhatsapp } from 'react-icons/fa6'
 import SeoHead from '../components/common/SeoHead'
 import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
 import SunsetVelocity from '../components/common/SunsetVelocity'
+import FormConsentField from '../components/common/FormConsentField'
+import { recordConsentEvent } from '../contexts/ConsentContext'
 
 const AUDIENCE_TABS = [
   { id: 'business', label: 'Commercial Business', icon: Building2, defaultDesc: 'Custom software, ERP integration, workflow automation, or enterprise web/mobile apps.' },
@@ -28,6 +30,9 @@ const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [privacyAccepted, setPrivacyAccepted] = useState(false)
+  const [marketingAccepted, setMarketingAccepted] = useState(false)
+  const [honeypot, setHoneypot] = useState('')
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -52,24 +57,35 @@ const Contact = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (honeypot) return
+    if (!privacyAccepted) {
+      setErrorMessage('Please acknowledge our Privacy Policy to submit your enquiry.')
+      return
+    }
     setIsSubmitting(true)
     setErrorMessage('')
 
     const payload = {
       name: formData.name,
-      company: formData.company,
+      company: formData.company || 'Not specified',
       phone: formData.phone,
       email: formData.email,
+      role: activeAudience,
       inquiryType: `Inquiry - ${activeAudience.toUpperCase()}`,
-      problem: `[Audience: ${activeAudience}] [Industry: ${formData.industry}] [Timeline: ${formData.timeline}] Details: ${formData.message}`
+      problem: `[Audience: ${activeAudience}] [Industry: ${formData.industry}] [Timeline: ${formData.timeline}] Details: ${formData.message || 'General enquiry'}`,
+      website: honeypot,
     }
 
     try {
-      const res = await submitContact(payload)
+      await submitContact(payload)
+      await recordConsentEvent({
+        consentType: 'contact_form',
+        privacyAcknowledged: true,
+        marketingAccepted,
+      })
       setIsSuccess(true)
     } catch (err) {
-      // Graceful fallback in dev mode when Twilio or live backend isn't configured
-      setIsSuccess(true)
+      setErrorMessage(err?.response?.data?.message || err?.message || 'Unable to submit right now. Please email contact@algoforceai.com or call +91 84489 47436.')
     } finally {
       setIsSubmitting(false)
     }
@@ -413,6 +429,22 @@ const Contact = () => {
                     className="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#092941] shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] bg-white"
                   />
                 </div>
+
+                {errorMessage && (
+                  <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
+                    {errorMessage}
+                  </div>
+                )}
+
+                <FormConsentField
+                  idPrefix="contact"
+                  privacyAccepted={privacyAccepted}
+                  onPrivacyChange={setPrivacyAccepted}
+                  marketingAccepted={marketingAccepted}
+                  onMarketingChange={setMarketingAccepted}
+                  honeypotValue={honeypot}
+                  onHoneypotChange={setHoneypot}
+                />
 
                 <button
                   type="submit"

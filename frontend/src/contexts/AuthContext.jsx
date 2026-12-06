@@ -8,6 +8,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser]       = useState(null)
   const [session, setSession] = useState(null)
   const [company, setCompany] = useState(null)
+  const [approvedRoles, setApprovedRoles] = useState(['customer'])
   const [loading, setLoading] = useState(true)
 
   // Prevent duplicate in-flight company loads
@@ -27,6 +28,22 @@ export const AuthProvider = ({ children }) => {
     lastLoadedUserRef.current = authUser.id
 
     try {
+      // Load server-assigned approved roles (never trust client metadata/URL)
+      try {
+        const { data: roleRows } = await supabase
+          .from('user_roles')
+          .select('role, approval_status')
+          .eq('user_id', authUser.id)
+          .eq('approval_status', 'approved')
+        if (roleRows && roleRows.length > 0) {
+          setApprovedRoles(roleRows.map((r) => r.role))
+        } else {
+          setApprovedRoles(['customer'])
+        }
+      } catch {
+        setApprovedRoles(['customer'])
+      }
+
       let comp = await getUserCompany(authUser.id)
 
       if (!comp) {
@@ -84,6 +101,7 @@ export const AuthProvider = ({ children }) => {
           }
         } else if (_event === 'SIGNED_OUT') {
           setCompany(null)
+          setApprovedRoles(['customer'])
           setLoading(false)
           lastLoadedUserRef.current = null
         }
@@ -115,7 +133,27 @@ export const AuthProvider = ({ children }) => {
   const sendMagicLink = useCallback(async (email) => {
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}/workspace` },
+      options: { emailRedirectTo: `${window.location.origin}/login` },
+    })
+    if (error) throw error
+  }, [])
+
+  // ── GOOGLE OAUTH ──────────────────────────────────────────────────────────
+  const loginWithGoogle = useCallback(async (redirectPath = '/login') => {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}${redirectPath}`,
+      },
+    })
+    if (error) throw error
+    return data
+  }, [])
+
+  // ── PASSWORD RECOVERY ─────────────────────────────────────────────────────
+  const resetPassword = useCallback(async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/login`,
     })
     if (error) throw error
   }, [])
@@ -126,6 +164,7 @@ export const AuthProvider = ({ children }) => {
     setUser(null)
     setSession(null)
     setCompany(null)
+    setApprovedRoles(['customer'])
     lastLoadedUserRef.current = null
   }, [])
 
@@ -143,6 +182,9 @@ export const AuthProvider = ({ children }) => {
     'User'
 
   const isAuthenticated = !!session && !!user
+  const isAdmin = approvedRoles.includes('admin')
+  const isStaff = approvedRoles.some((r) => ['employee', 'intern', 'manager', 'admin'].includes(r))
+  const hasRole = useCallback((r) => approvedRoles.includes(r), [approvedRoles])
 
   return (
     <AuthContext.Provider
@@ -153,8 +195,14 @@ export const AuthProvider = ({ children }) => {
         loading,
         isAuthenticated,
         userDisplayName,
+        approvedRoles,
+        isAdmin,
+        isStaff,
+        hasRole,
         signup,
         login,
+        loginWithGoogle,
+        resetPassword,
         sendMagicLink,
         logout,
         refreshCompany,

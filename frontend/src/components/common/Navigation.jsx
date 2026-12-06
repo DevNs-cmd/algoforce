@@ -145,7 +145,7 @@ const Navigation = () => {
                 : "bg-white/92 backdrop-blur-xl border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.08)]"
             }
             transition-all duration-300 ease-out
-            w-full max-w-6xl
+            w-full max-w-7xl
           `}
         >
           {/* Official Logo */}
@@ -163,7 +163,7 @@ const Navigation = () => {
           </Link>
 
           {/* Desktop Navigation Links — only on xl screens so it NEVER wraps or breaks */}
-          <div className="hidden xl:flex items-center gap-4 2xl:gap-6 flex-nowrap">
+          <div className="hidden xl:flex items-center gap-3.5 2xl:gap-5 flex-nowrap">
             <Link to="/" className={navLinkClass(location.pathname === "/")}>
               Home
             </Link>
@@ -260,6 +260,10 @@ const Navigation = () => {
               Products
             </Link>
 
+            <Link to="/labs" className={navLinkClass(location.pathname === "/labs")}>
+              Labs
+            </Link>
+
             <Link to="/partnerships" className={navLinkClass(location.pathname === "/partnerships")}>
               Partnerships
             </Link>
@@ -273,10 +277,16 @@ const Navigation = () => {
             </Link>
           </div>
 
-          {/* Right Header Action Button */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          {/* Right Header Action Buttons */}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Link
+              to="/login"
+              className="hidden sm:inline-flex px-4 py-2 rounded-full text-xs font-semibold text-[#092941] bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+            >
+              Login
+            </Link>
             <Link to="/contact">
-              <button className="px-4 sm:px-5 py-2 sm:py-2.5 bg-[#092941] hover:bg-[#071f32] text-white rounded-full text-xs sm:text-[13px] font-semibold transition-all shadow-sm whitespace-nowrap">
+              <button className="px-4 sm:px-5 py-2 sm:py-2.5 bg-[#092941] hover:bg-[#071f32] text-white rounded-full text-xs sm:text-[13px] font-semibold transition-all shadow-sm whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
                 Discuss Your Requirement
               </button>
             </Link>
@@ -340,6 +350,9 @@ const Navigation = () => {
                 <Link to="/products" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
                   Products & Platforms
                 </Link>
+                <Link to="/labs" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
+                  AlgoForce Labs
+                </Link>
                 <Link to="/partnerships" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
                   Partnerships
                 </Link>
@@ -349,6 +362,14 @@ const Navigation = () => {
                 <Link to="/contact" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
                   Contact
                 </Link>
+                <Link to="/verify-certificate" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
+                  Verify Certificate
+                </Link>
+                <div className="pt-2 border-t border-slate-100 mt-1">
+                  <Link to="/login" className="block w-full px-3 py-2.5 text-center text-xs font-semibold text-[#092941] bg-slate-100 rounded-xl">
+                    Login (Client · Staff · Admin)
+                  </Link>
+                </div>
               </div>
 
               <div className="pt-2">

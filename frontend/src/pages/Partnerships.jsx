@@ -4,6 +4,8 @@ import { Handshake, ArrowRight, CheckCircle2, ShieldCheck, Briefcase, Award, Spa
 import SeoHead from '../components/common/SeoHead'
 import PondRippleSurface from '../components/common/PondRippleSurface'
 import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
+import FormConsentField from '../components/common/FormConsentField'
+import { recordConsentEvent } from '../contexts/ConsentContext'
 
 const PARTNERSHIP_MODELS = [
   {
@@ -80,6 +82,9 @@ const Partnerships = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [privacyAccepted, setPrivacyAccepted] = useState(false)
+  const [marketingAccepted, setMarketingAccepted] = useState(false)
+  const [honeypot, setHoneypot] = useState('')
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
@@ -87,11 +92,19 @@ const Partnerships = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (honeypot) return
+    if (!privacyAccepted) {
+      setErrorMessage('Please acknowledge our Privacy Policy to submit your partner application.')
+      return
+    }
     setIsSubmitting(true)
     setErrorMessage('')
 
     try {
-      const res = await fetch('/api/contact/submit', {
+      const apiBase = import.meta.env.DEV
+        ? '/api'
+        : `${import.meta.env.VITE_API_URL || 'https://algoforce-backend.onrender.com'}/api`
+      const res = await fetch(`${apiBase}/contact/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -99,20 +112,26 @@ const Partnerships = () => {
           email: formData.email,
           phone: formData.phone,
           company: formData.organization,
-          type: 'partnership',
+          role: 'partner',
           inquiryType: `Partner Inquiry - ${formData.partnershipModel}`,
-          message: `Partnership Model: ${formData.partnershipModel}\nOrganization: ${formData.organization}\nDetails: ${formData.message}`
+          problem: `Partnership Model: ${formData.partnershipModel} | Organization: ${formData.organization} | Details: ${formData.message || 'Partner enquiry'}`,
+          website: honeypot,
         })
       })
 
       if (res.ok) {
+        await recordConsentEvent({
+          consentType: 'partner_registration',
+          privacyAcknowledged: true,
+          marketingAccepted,
+        })
         setIsSuccess(true)
       } else {
-        // Fallback simulate success for dev mode
-        setIsSuccess(true)
+        const data = await res.json().catch(() => ({}))
+        setErrorMessage(data.message || 'Submission could not be processed. Please verify your details.')
       }
     } catch {
-      setIsSuccess(true)
+      setErrorMessage('Network error submitting your application. Please email contact@algoforceai.com.')
     } finally {
       setIsSubmitting(false)
     }
@@ -362,6 +381,22 @@ const Partnerships = () => {
                   className="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#092941] shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] bg-white"
                 />
               </div>
+
+              {errorMessage && (
+                <div role="alert" className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium">
+                  {errorMessage}
+                </div>
+              )}
+
+              <FormConsentField
+                idPrefix="partner"
+                privacyAccepted={privacyAccepted}
+                onPrivacyChange={setPrivacyAccepted}
+                marketingAccepted={marketingAccepted}
+                onMarketingChange={setMarketingAccepted}
+                honeypotValue={honeypot}
+                onHoneypotChange={setHoneypot}
+              />
 
               <button
                 type="submit"

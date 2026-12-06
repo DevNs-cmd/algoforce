@@ -1,187 +1,107 @@
 /**
  * openaiService.js
- * OpenAI API calls — key sourced from environment variable only.
- * Customers never see, set, or interact with the key.
- * All AI calls are transparent — users click "Create" or "Summarize", AI runs silently.
+ * Routes workspace AI requests safely through the AlgoForce backend proxy (/api/ai/chat)
+ * instead of exposing any API keys in client-side JavaScript.
  */
 
-const OPENAI_BASE = 'https://api.openai.com/v1'
+const API_BASE =
+  import.meta.env.DEV
+    ? '/api'
+    : `${import.meta.env.VITE_API_URL || 'https://algoforce-backend.onrender.com'}/api`
 
-// Key from environment only — never from localStorage or customer input
-function getApiKey() {
-  return import.meta.env.VITE_OPENAI_API_KEY || ''
+// Keys are strictly server-side; frontend routes through authenticated backend proxy.
+export function hasApiKey() {
+  return true
 }
 
-// Internal readiness check used by modules to gracefully handle unconfigured state
-export function hasApiKey() {
-  return !!getApiKey()
+function getAuthHeaders() {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('algoforce_token') : null
+  const headers = { 'Content-Type': 'application/json' }
+  if (token) headers.Authorization = `Bearer ${token}`
+  return headers
 }
 
 // ─── PUBLIC AI HELPER FUNCTIONS ───────────────────────────────────────────────
-// Named for the business action performed, not the underlying AI model.
 
 /** Ask Anything — business AI assistant with optional company context */
 export async function askAnything(userMessage, context = '') {
   const systemPrompt = context
     ? `You are a business AI assistant. Use this company context to answer accurately:\n\n${context}`
     : 'You are a helpful business AI assistant. Be concise and practical.'
-  const key = getApiKey()
-  if (!key) return '[AI unavailable — platform configuration required]'
-  const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.3, messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userMessage },
-    ]}),
-  })
-  const data = await res.json()
-  if (data.error) throw new Error(data.error.message)
-  return data.choices?.[0]?.message?.content || ''
+  return callOpenAI([
+    { role: 'system', content: systemPrompt },
+    { role: 'user', content: userMessage },
+  ])
 }
 
 /** Generate executive report — returns markdown */
 export async function generateReport(period, companyData) {
-  const key = getApiKey()
-  if (!key) return '[AI unavailable — platform configuration required]'
   const prompt = `You are a CFO-level analyst. Generate a professional executive ${period} report in markdown with sections: Executive Summary, Key Achievements, Risks & Issues, Financial Highlights, Project Status, Recommendations, Next Period Priorities.\n\nCompany data:\n${JSON.stringify(companyData, null, 2)}`
-  const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model: 'gpt-4o', temperature: 0.3, max_tokens: 4096, messages: [{ role: 'user', content: prompt }] }),
-  })
-  const data = await res.json()
-  if (data.error) throw new Error(data.error.message)
-  return data.choices?.[0]?.message?.content || ''
+  return callOpenAI([{ role: 'user', content: prompt }], 'gpt-4o')
 }
 
 /** Summarize meeting notes — returns structured JSON */
 export async function summarizeMeeting(rawNotes) {
-  const key = getApiKey()
-  if (!key) return '[AI unavailable — platform configuration required]'
-  const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.2, max_tokens: 4096, messages: [
-      { role: 'system', content: 'You are a professional meeting summarizer. Return JSON: { summary, decisions[], action_items[{task,owner,due_date}], attendees[], next_steps[] }' },
-      { role: 'user', content: `Summarize:\n\n${rawNotes}` },
-    ]}),
-  })
-  const data = await res.json()
-  if (data.error) throw new Error(data.error.message)
-  return data.choices?.[0]?.message?.content || ''
+  return callOpenAI([
+    { role: 'system', content: 'You are a professional meeting summarizer. Return JSON: { summary, decisions[], action_items[{task,owner,due_date}], attendees[], next_steps[] }' },
+    { role: 'user', content: `Summarize:\n\n${rawNotes}` },
+  ])
 }
 
 /** Create SOP — returns markdown document */
 export async function createSOP(processName, context = '') {
-  const key = getApiKey()
-  if (!key) return '[AI unavailable — platform configuration required]'
-  const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.3, max_tokens: 4096, messages: [
-      { role: 'system', content: 'You are an expert business process consultant. Create a detailed Standard Operating Procedure in markdown with: Purpose, Scope, Responsibilities, Step-by-step Procedure (numbered), Quality Checks, Document Control.' },
-      { role: 'user', content: `Create SOP for: ${processName}\n\nContext: ${context}` },
-    ]}),
-  })
-  const data = await res.json()
-  if (data.error) throw new Error(data.error.message)
-  return data.choices?.[0]?.message?.content || ''
+  return callOpenAI([
+    { role: 'system', content: 'You are an expert business process consultant. Create a detailed Standard Operating Procedure in markdown with: Purpose, Scope, Responsibilities, Step-by-step Procedure (numbered), Quality Checks, Document Control.' },
+    { role: 'user', content: `Create SOP for: ${processName}\n\nContext: ${context}` },
+  ])
 }
 
 /** Generate formal business document (proposal, quotation, letter) — returns markdown */
 export async function generateDocument(docType, details, companyContext = '') {
-  const key = getApiKey()
-  if (!key) return '[AI unavailable — platform configuration required]'
-  const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.4, max_tokens: 4096, messages: [
-      { role: 'system', content: `You are a professional business writer. Generate a formal ${docType} in markdown. Use professional language with all standard sections.` },
-      { role: 'user', content: `Generate a ${docType}:\n${details}\n\nCompany context:\n${companyContext}` },
-    ]}),
-  })
-  const data = await res.json()
-  if (data.error) throw new Error(data.error.message)
-  return data.choices?.[0]?.message?.content || ''
+  return callOpenAI([
+    { role: 'system', content: `You are a professional business writer. Generate a formal ${docType} in markdown. Use professional language with all standard sections.` },
+    { role: 'user', content: `Generate a ${docType}:\n${details}\n\nCompany context:\n${companyContext}` },
+  ])
 }
 
 /** Answer from uploaded company documents */
 export async function answerFromDocuments(question, documentTexts = []) {
-  const key = getApiKey()
-  if (!key) return '[AI unavailable — platform configuration required]'
   const context = documentTexts.join('\n\n---\n\n').slice(0, 14000)
-  const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.2, max_tokens: 4096, messages: [
-      { role: 'system', content: 'Answer questions ONLY from the provided company documents. If not found, say so. Quote relevant sections when helpful.' },
-      { role: 'user', content: `Documents:\n${context}\n\nQuestion: ${question}` },
-    ]}),
-  })
-  const data = await res.json()
-  if (data.error) throw new Error(data.error.message)
-  return data.choices?.[0]?.message?.content || ''
+  return callOpenAI([
+    { role: 'system', content: 'Answer questions ONLY from the provided company documents. If not found, say so. Quote relevant sections when helpful.' },
+    { role: 'user', content: `Documents:\n${context}\n\nQuestion: ${question}` },
+  ])
 }
 
 /** Automation recommendations based on business assessment */
 export async function getAutomationRecommendations(assessmentData) {
-  const key = getApiKey()
-  if (!key) return '[AI unavailable — platform configuration required]'
-  const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.3, max_tokens: 4096, messages: [
-      { role: 'system', content: 'You are an AI automation consultant for Indian SMEs. Return JSON array: [{title, description, roi_estimate, effort, priority, tools_involved}] — top 5 automation opportunities.' },
-      { role: 'user', content: `Assessment:\n${JSON.stringify(assessmentData, null, 2)}` },
-    ]}),
-  })
-  const data = await res.json()
-  if (data.error) throw new Error(data.error.message)
-  return data.choices?.[0]?.message?.content || ''
+  return callOpenAI([
+    { role: 'system', content: 'You are an AI automation consultant for Indian SMEs. Return JSON array: [{title, description, roi_estimate, effort, priority, tools_involved}] — top 5 automation opportunities.' },
+    { role: 'user', content: `Assessment:\n${JSON.stringify(assessmentData, null, 2)}` },
+  ])
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-/** Core call — full (non-streaming) */
-async function callOpenAI(messages, model = 'gpt-4o-mini', temperature = 0.3) {
-  const key = getApiKey()
-  if (!key) {
-    throw new Error('No OpenAI API key configured. Go to Settings → AI Configuration to add your key.')
-  }
-
-  const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${key}`,
-    },
-    body: JSON.stringify({ model, messages, temperature, max_tokens: 4096 }),
-  })
-
-  const data = await res.json()
-  if (data.error) throw new Error(data.error.message)
-  return data.choices?.[0]?.message?.content || ''
+/** Core call — full (non-streaming via backend proxy) */
+async function callOpenAI(messages, model = 'gpt-4o-mini') {
+  let fullText = ''
+  await streamOpenAI(messages, (chunk) => {
+    fullText += chunk
+  }, model)
+  return fullText
 }
 
-/** Core call — streaming, calls onChunk(text) incrementally */
-export async function streamOpenAI(messages, onChunk, model = 'gpt-4o-mini', temperature = 0.3) {
-  const key = getApiKey()
-  if (!key) {
-    throw new Error('No OpenAI API key configured. Go to Settings → AI Configuration to add your key.')
-  }
-
-  const res = await fetch(`${OPENAI_BASE}/chat/completions`, {
+/** Core call — streaming via backend proxy, calls onChunk(text) incrementally */
+export async function streamOpenAI(messages, onChunk, model = 'gpt-4o-mini') {
+  const mappedModel = model.includes('/') ? model : `openai/${model}`
+  const res = await fetch(`${API_BASE}/ai/chat`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${key}`,
-    },
-    body: JSON.stringify({ model, messages, temperature, max_tokens: 4096, stream: true }),
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ model: mappedModel, messages }),
   })
 
   if (!res.ok) {
-    const err = await res.json()
-    throw new Error(err.error?.message || `HTTP ${res.status}`)
+    throw new Error(`AI service error (HTTP ${res.status})`)
   }
 
   const reader = res.body.getReader()
@@ -194,7 +114,7 @@ export async function streamOpenAI(messages, onChunk, model = 'gpt-4o-mini', tem
     if (done) break
     buffer += decoder.decode(value, { stream: true })
     const lines = buffer.split('\n')
-    buffer = lines.pop()
+    buffer = lines.pop() || ''
 
     for (const line of lines) {
       if (!line.startsWith('data: ')) continue
@@ -202,10 +122,10 @@ export async function streamOpenAI(messages, onChunk, model = 'gpt-4o-mini', tem
       if (data === '[DONE]') continue
       try {
         const parsed = JSON.parse(data)
-        const chunk = parsed.choices?.[0]?.delta?.content
+        const chunk = parsed.content || parsed.choices?.[0]?.delta?.content
         if (chunk) {
           fullText += chunk
-          onChunk(chunk)
+          onChunk?.(chunk)
         }
       } catch (_) { /* ignore parse errors */ }
     }

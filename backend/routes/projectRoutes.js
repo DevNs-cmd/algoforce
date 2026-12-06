@@ -1,21 +1,10 @@
 import express from 'express'
 import archiver from 'archiver'
-import jwt from 'jsonwebtoken'
 import rateLimit from 'express-rate-limit'
 import { deleteProject, getProjectById, listProjects } from '../services/projectService.js'
+import { requireAuth, optionalAuth } from '../middleware/authMiddleware.js'
 
 const router = express.Router()
-
-const optionalAuth = (req, res, next) => {
-    try {
-        const authHeader = req.headers.authorization
-        if (authHeader?.startsWith('Bearer ')) {
-            const decoded = jwt.verify(authHeader.split(' ')[1], process.env.JWT_SECRET || 'algoforce-dev-secret')
-            req.userId = decoded.userId
-        }
-    } catch (_) { }
-    next()
-}
 
 const downloadLimiter = rateLimit({
     windowMs: 60 * 1000,
@@ -34,10 +23,14 @@ router.get('/', optionalAuth, async (req, res) => {
     }
 })
 
-router.get('/:id', optionalAuth, async (req, res) => {
+router.get('/:id', requireAuth, async (req, res) => {
     try {
         const project = await getProjectById(req.params.id)
         if (!project) return res.status(404).json({ success: false, message: 'Project not found' })
+        const isAdmin = req.user?.roles?.includes('admin')
+        if (project.userId && project.userId !== req.userId && !isAdmin) {
+            return res.status(403).json({ success: false, message: 'Access denied' })
+        }
         res.json({ success: true, project })
     } catch (err) {
         console.error('Project fetch error:', err.message)
@@ -45,8 +38,14 @@ router.get('/:id', optionalAuth, async (req, res) => {
     }
 })
 
-router.delete('/:id', optionalAuth, async (req, res) => {
+router.delete('/:id', requireAuth, async (req, res) => {
     try {
+        const project = await getProjectById(req.params.id)
+        if (!project) return res.status(404).json({ success: false, message: 'Project not found' })
+        const isAdmin = req.user?.roles?.includes('admin')
+        if (project.userId && project.userId !== req.userId && !isAdmin) {
+            return res.status(403).json({ success: false, message: 'Access denied' })
+        }
         await deleteProject(req.params.id)
         res.json({ success: true, message: 'Project deleted' })
     } catch (err) {

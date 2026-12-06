@@ -1,6 +1,7 @@
 import express from 'express'
 import { body } from 'express-validator'
 import rateLimit from 'express-rate-limit'
+import { requireAuth, requireRole } from '../middleware/authMiddleware.js'
 import {
   sendOTP,
   verifyAndSave,
@@ -55,7 +56,8 @@ const saveValidation = [
   body('phone').trim().notEmpty().withMessage('Phone number is required'),
   body('role').trim().notEmpty().withMessage('Role is required'),
   body('problem').trim().notEmpty().withMessage('Problem description is required'),
-  body('inquiryType').optional().trim()
+  body('inquiryType').optional().trim(),
+  body('website').optional().isEmpty().withMessage('Invalid submission')
 ]
 
 /* ---------------- SEND OTP ROUTE ---------------- */
@@ -83,10 +85,9 @@ router.post(
   saveContact
 )
 
-/* ---------------- ADMIN ROUTES (OPTIONAL) ---------------- */
-/* These work with JSON file too */
-router.get('/', getAllContacts)
-router.get('/:id', getContactById)
-router.put('/:id', updateContactStatus)
+/* ---------------- ADMIN ROUTES (PROTECTED) ---------------- */
+router.get('/', requireAuth, requireRole('admin'), getAllContacts)
+router.get('/:id', requireAuth, requireRole('admin'), getContactById)
+router.put('/:id', requireAuth, requireRole('admin'), updateContactStatus)
 
 export default router

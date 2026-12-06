@@ -6,6 +6,7 @@ Disallow: /dashboard
 Disallow: /workspace
 Disallow: /labs-portal
 Disallow: /client
+Disallow: /login
 Disallow: /api
 
 # Allow AI Search Crawlers (ChatGPT, Perplexity, Gemini, Claude, Copilot, Apple Intelligence)

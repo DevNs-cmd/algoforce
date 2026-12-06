@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useConsent } from '../../contexts/ConsentContext'
 import {
   FaLinkedin,
   FaInstagram,
@@ -51,11 +52,15 @@ const LEGAL_LINKS = [
   { name: 'Privacy Policy', path: '/privacy-policy' },
   { name: 'Terms & Conditions', path: '/terms-and-conditions' },
   { name: 'Cookie Policy', path: '/cookie-policy' },
+  { name: 'Refund Policy', path: '/refund-policy' },
+  { name: 'Cancellation Policy', path: '/cancellation-policy' },
+  { name: 'Data Protection & Rights', path: '/data-protection' },
   { name: 'AI Policy', path: '/ai-policy' },
 ]
 
 const Footer = () => {
   const currentYear = new Date().getFullYear()
+  const { openPreferences } = useConsent()
 
   return (
     <footer className="bg-[#f8f9fb] text-[#0A2A43] border-t border-[#e3e8f0] overflow-x-clip">
@@ -142,6 +147,13 @@ const Footer = () => {
                 {link.name}
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={openPreferences}
+              className="hover:text-[#0A2A43] underline transition-colors cursor-pointer"
+            >
+              Cookie Settings
+            </button>
           </div>
         </div>
       </div>

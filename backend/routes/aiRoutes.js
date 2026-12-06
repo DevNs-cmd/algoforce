@@ -1,22 +1,9 @@
 import express from 'express'
 import rateLimit from 'express-rate-limit'
-import jwt from 'jsonwebtoken'
 import { createProject, getProjectById, updateProject } from '../services/projectService.js'
+import { optionalAuth } from '../middleware/authMiddleware.js'
 
 const router = express.Router()
-
-// Auth middleware (optional - allows anonymous too)
-const optionalAuth = (req, res, next) => {
-    try {
-        const authHeader = req.headers.authorization
-        if (authHeader?.startsWith('Bearer ')) {
-            const token = authHeader.split(' ')[1]
-            const decoded = jwt.verify(token, process.env.JWT_SECRET || 'algoforce-dev-secret')
-            req.userId = decoded.userId
-        }
-    } catch (_) { }
-    next()
-}
 
 const aiLimiter = rateLimit({
     windowMs: 60 * 1000, // 1 minute

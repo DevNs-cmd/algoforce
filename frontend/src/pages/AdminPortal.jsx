@@ -1,282 +1,511 @@
-import { useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
+import {
+  Users,
+  Clock,
+  FileText,
+  Award,
+  MessageSquare,
+  BarChart3,
+  Megaphone,
+  LogOut,
+  CheckCircle2,
+  XCircle,
+} from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { supabaseService } from '../services/supabaseService'
-import { motion } from 'framer-motion'
-import { 
-  FaUsers, FaSearch, FaCogs, FaHeadset, FaFileInvoice, FaSignOutAlt,
-  FaCheck, FaArrowRight, FaClock, FaCheckCircle
-} from 'react-icons/fa'
+import { supabase } from '../services/supabase'
 
-const AdminPortal = () => {
-  const { user, logout } = useAuth()
-  const [activeTab, setActiveTab] = useState('customers')
+const API_BASE = import.meta.env.DEV
+  ? '/api'
+  : `${import.meta.env.VITE_API_URL || 'https://algoforce-backend.onrender.com'}/api`
 
-  // Load persistence states
-  const [tickets, setTickets] = useState(supabaseService.getTickets())
-  const [projects, setProjects] = useState(supabaseService.getProjects())
-  const [assessments, setAssessments] = useState(supabaseService.getAssessments())
-  const [invoices] = useState(supabaseService.getInvoices())
+const ADMIN_TABS = [
+  { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+  { id: 'users', label: 'Users & Roles', icon: Users },
+  { id: 'workforce', label: 'Attendance & Leave', icon: Clock },
+  { id: 'updates', label: 'Work Updates', icon: FileText },
+  { id: 'documents', label: 'Issue Documents', icon: Award },
+  { id: 'support', label: 'Tickets & Enquiries', icon: MessageSquare },
+  { id: 'announcements', label: 'Announcements', icon: Megaphone },
+]
 
-  const [developerNote, setDeveloperNote] = useState('')
-  const [replyText, setReplyText] = useState('')
-  const [selectedTicketId, setSelectedTicketId] = useState(null)
+export default function AdminPortal() {
+  const { session, userDisplayName, logout } = useAuth()
+  const [tab, setTab] = useState('analytics')
+  const [loading, setLoading] = useState(true)
+  const [notice, setNotice] = useState({ type: '', text: '' })
 
-  const handleAdvanceMilestone = (projId, currentStatus) => {
-    const nextMilestones = {
-      'Assessment': 'Planning',
-      'Planning': 'Integration',
-      'Integration': 'Testing',
-      'Testing': 'Training',
-      'Training': 'Go-Live',
-      'Go-Live': 'Support',
-      'Support': 'Completed'
+  const [profiles, setProfiles] = useState([])
+  const [roles, setRoles] = useState([])
+  const [attendance, setAttendance] = useState([])
+  const [leaveRequests, setLeaveRequests] = useState([])
+  const [workUpdates, setWorkUpdates] = useState([])
+  const [documents, setDocuments] = useState([])
+  const [tickets, setTickets] = useState([])
+  const [enquiries, setEnquiries] = useState([])
+  const [announcements, setAnnouncements] = useState([])
+
+  // Forms
+  const [roleAssign, setRoleAssign] = useState({ targetUserId: '', role: 'employee', approvalStatus: 'approved' })
+  const [docForm, setDocForm] = useState({ targetUserId: '', recipientName: '', documentType: 'Completion Certificate', documentTitle: '' })
+  const [annForm, setAnnForm] = useState({ title: '', body: '', audience: 'all' })
+
+  const loadAll = useCallback(async () => {
+    setLoading(true)
+    try {
+      const [pRes, rRes, aRes, lRes, wRes, dRes, tRes, eRes, annRes] = await Promise.all([
+        supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(100),
+        supabase.from('user_roles').select('*').order('assigned_at', { ascending: false }).limit(200),
+        supabase.from('attendance').select('*').order('work_date', { ascending: false }).limit(100),
+        supabase.from('leave_requests').select('*').order('created_at', { ascending: false }).limit(100),
+        supabase.from('work_updates').select('*').order('submitted_at', { ascending: false }).limit(100),
+        supabase.from('document_verifications').select('*').order('issue_date', { ascending: false }).limit(100),
+        supabase.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(100),
+        supabase.from('service_enquiries').select('*').order('created_at', { ascending: false }).limit(100),
+        supabase.from('announcements').select('*').order('created_at', { ascending: false }).limit(50),
+      ])
+      setProfiles(pRes.data || [])
+      setRoles(rRes.data || [])
+      setAttendance(aRes.data || [])
+      setLeaveRequests(lRes.data || [])
+      setWorkUpdates(wRes.data || [])
+      setDocuments(dRes.data || [])
+      setTickets(tRes.data || [])
+      setEnquiries(eRes.data || [])
+      setAnnouncements(annRes.data || [])
+    } finally {
+      setLoading(false)
     }
-    const nextStatus = nextMilestones[currentStatus] || 'Completed'
-    
-    // Update status
-    const updated = projects.map(p => {
-      if (p.id === projId) {
-        return {
-          ...p,
-          status: nextStatus,
-          lastUpdate: `Deployment milestone advanced to ${nextStatus} by AlgoForce Admin.`
-        }
-      }
-      return p
+  }, [])
+
+  useEffect(() => {
+    loadAll()
+  }, [loadAll])
+
+  const handleAssignRole = async (e) => {
+    e.preventDefault()
+    setNotice({ type: '', text: '' })
+    try {
+      const res = await fetch(`${API_BASE}/operations/admin/assign-role`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token || ''}`,
+        },
+        body: JSON.stringify(roleAssign),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || 'Role assignment failed.')
+      setNotice({ type: 'success', text: `Role ${roleAssign.role} (${roleAssign.approvalStatus}) assigned.` })
+      await loadAll()
+    } catch (err) {
+      setNotice({ type: 'error', text: err.message })
+    }
+  }
+
+  const handleIssueDocument = async (e) => {
+    e.preventDefault()
+    setNotice({ type: '', text: '' })
+    try {
+      const res = await fetch(`${API_BASE}/operations/admin/issue-document`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token || ''}`,
+        },
+        body: JSON.stringify(docForm),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || 'Document issuance failed.')
+      setNotice({ type: 'success', text: `Issued with Verification ID: ${data.document?.verification_code}` })
+      setDocForm({ targetUserId: '', recipientName: '', documentType: 'Completion Certificate', documentTitle: '' })
+      await loadAll()
+    } catch (err) {
+      setNotice({ type: 'error', text: err.message })
+    }
+  }
+
+  const handleLeaveDecision = async (id, status) => {
+    await supabase.from('leave_requests').update({ status }).eq('id', id)
+    await loadAll()
+  }
+
+  const handleWorkUpdateDecision = async (id, status) => {
+    const feedback = status === 'Revision Required' ? 'Please update details and resubmit.' : 'Reviewed and approved.'
+    await supabase.from('work_updates').update({ status, reviewer_feedback: feedback }).eq('id', id)
+    await loadAll()
+  }
+
+  const handlePublishAnnouncement = async (e) => {
+    e.preventDefault()
+    const { error } = await supabase.from('announcements').insert({
+      title: annForm.title,
+      body: annForm.body,
+      audience: annForm.audience,
+      published: true,
     })
-    setProjects(updated)
+    if (!error) {
+      setAnnForm({ title: '', body: '', audience: 'all' })
+      setNotice({ type: 'success', text: 'Announcement published.' })
+      await loadAll()
+    }
   }
 
-  const handlePostNote = (projId) => {
-    if (!developerNote) return
-    const updated = projects.map(p => {
-      if (p.id === projId) {
-        return { ...p, lastUpdate: developerNote }
-      }
-      return p
-    })
-    setProjects(updated)
-    setDeveloperNote('')
-  }
-
-  const handleReplyTicket = (tktId) => {
-    if (!replyText) return
-    const updated = supabaseService.replyTicket(tktId, 'support', replyText)
-    setTickets(updated)
-    setReplyText('')
-  }
-
-  const menuItems = [
-    { id: 'customers', label: 'Customers & Projects', icon: FaUsers },
-    { id: 'assessments', label: 'Assessments Inbox', icon: FaSearch },
-    { id: 'tickets', label: 'Support Queue', icon: FaHeadset },
-    { id: 'invoices', label: 'Invoices Issued', icon: FaFileInvoice }
-  ]
+  const approvedCountByRole = (r) => roles.filter((row) => row.role === r && row.approval_status === 'approved').length
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex flex-col font-sans antialiased">
-      {/* Header */}
-      <header className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-30 px-6 py-3 flex items-center justify-between">
+    <div className="min-h-screen bg-[#f8fafc] text-[#0A2A43]">
+      <Helmet>
+        <title>Administrator Control Panel | AlgoForce</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+
+      <header className="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="bg-white px-2 py-0.5 rounded-lg border border-slate-700 shrink-0">
-            <img src="/logo.png" alt="AlgoForce" className="h-5 w-auto object-contain invert brightness-0" />
-          </div>
-          <span className="text-base font-bold tracking-tight">
-            Algo<span className="text-purple-400">Force</span> <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400 bg-slate-800 px-2.5 py-0.5 rounded-full border border-slate-700">Internal Admin</span>
+          <Link to="/">
+            <img src="/algoforce-official-logo.png" alt="AlgoForce" className="h-7 w-auto" />
+          </Link>
+          <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0A2A43] text-white font-semibold">
+            Admin Console
           </span>
         </div>
-
-        <div className="flex items-center gap-4">
-          <Link to="/workspace/overview" className="text-[10px] font-bold border border-white/20 hover:bg-white/5 px-3 py-1.5 rounded-full uppercase tracking-wider transition-all">
-            Client Workspace
-          </Link>
-          <button 
+        <div className="flex items-center gap-3">
+          <span className="hidden sm:inline text-xs font-medium text-slate-600">{userDisplayName}</span>
+          <button
+            type="button"
             onClick={logout}
-            className="flex items-center gap-2 text-xs font-bold text-rose-400 hover:text-rose-500 transition-all bg-transparent"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
-            <FaSignOutAlt size={11} /> Log Out
+            <LogOut size={13} />
+            <span>Sign Out</span>
           </button>
         </div>
       </header>
 
-      {/* Main Area */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar */}
-        <aside className="w-56 shrink-0 border-r border-slate-200/80 bg-white hidden md:flex flex-col justify-between py-6">
-          <div className="space-y-1">
-            <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest px-6 block mb-2">Admin Dashboard</span>
-            {menuItems.map(item => (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div className="flex flex-wrap gap-2 mb-6">
+          {ADMIN_TABS.map((t) => {
+            const Icon = t.icon
+            return (
               <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3 px-6 py-3 text-xs border-r-2 transition-all text-left ${
-                  activeTab === item.id 
-                    ? 'bg-amber-50 text-amber-700 font-bold border-amber-500' 
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-semibold'
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+                  tab === t.id
+                    ? 'bg-[#0A2A43] text-white shadow-sm'
+                    : 'bg-white text-slate-600 border border-slate-200 hover:text-[#0A2A43]'
                 }`}
               >
-                <item.icon className="text-slate-400 text-xs shrink-0 w-4" />
-                <span>{item.label}</span>
+                <Icon size={14} />
+                <span>{t.label}</span>
               </button>
-            ))}
+            )
+          })}
+        </div>
+
+        {notice.text && (
+          <div
+            role={notice.type === 'error' ? 'alert' : 'status'}
+            className={`mb-5 p-3.5 rounded-xl text-xs font-medium border ${
+              notice.type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            }`}
+          >
+            {notice.text}
           </div>
-        </aside>
+        )}
 
-        {/* Content Panel */}
-        <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-4xl mx-auto w-full">
-          {activeTab === 'customers' && (
-            <div className="space-y-6">
-              <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Customers & Deployments</h2>
+        {loading ? (
+          <div className="p-12 text-center text-xs font-mono text-slate-500">Loading real-time organizational metrics...</div>
+        ) : (
+          <>
+            {tab === 'analytics' && (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: 'Registered Profiles', val: profiles.length },
+                  { label: 'Active Employees', val: approvedCountByRole('employee') },
+                  { label: 'Active Interns', val: approvedCountByRole('intern') },
+                  { label: 'Attendance Records', val: attendance.length },
+                  { label: 'Pending Leave Requests', val: leaveRequests.filter((l) => l.status === 'pending').length },
+                  { label: 'Work Updates', val: workUpdates.length },
+                  { label: 'Open Support Tickets', val: tickets.filter((t) => t.status !== 'Closed' && t.status !== 'Resolved').length },
+                  { label: 'Service Enquiries', val: enquiries.length },
+                ].map((stat) => (
+                  <div key={stat.label} className="rounded-2xl bg-white border border-slate-200 p-5">
+                    <span className="text-[11px] font-mono uppercase text-slate-500 block">{stat.label}</span>
+                    <span className="text-2xl font-extrabold text-[#0A2A43] mt-1 block">{stat.val}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {tab === 'users' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <form onSubmit={handleAssignRole} className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-6 space-y-3.5 h-fit">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Assign / Approve User Role</h2>
+                  <select
+                    required
+                    value={roleAssign.targetUserId}
+                    onChange={(e) => setRoleAssign({ ...roleAssign, targetUserId: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                  >
+                    <option value="">Select user...</option>
+                    {profiles.map((p) => (
+                      <option key={p.id} value={p.id}>{p.full_name || p.email} ({p.email})</option>
+                    ))}
+                  </select>
+                  <select
+                    value={roleAssign.role}
+                    onChange={(e) => setRoleAssign({ ...roleAssign, role: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                  >
+                    {['customer', 'partner', 'intern', 'employee', 'manager', 'admin'].map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={roleAssign.approvalStatus}
+                    onChange={(e) => setRoleAssign({ ...roleAssign, approvalStatus: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                  >
+                    <option value="approved">approved</option>
+                    <option value="pending">pending</option>
+                    <option value="suspended">suspended</option>
+                  </select>
+                  <button type="submit" className="w-full py-2.5 rounded-xl bg-[#0A2A43] text-white text-xs font-semibold">
+                    Save Role Assignment
+                  </button>
+                </form>
+
+                <div className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-6 overflow-x-auto">
+                  <h2 className="text-base font-bold text-[#0A2A43] mb-4">Registered Users &amp; Approved Roles</h2>
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-slate-200 text-slate-500">
+                      <tr>
+                        <th className="py-2 pr-4">Name</th>
+                        <th className="py-2 pr-4">Email</th>
+                        <th className="py-2 pr-4">Roles</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {profiles.map((p) => {
+                        const userRoles = roles.filter((r) => r.user_id === p.id)
+                        return (
+                          <tr key={p.id}>
+                            <td className="py-2.5 pr-4 font-semibold">{p.full_name || '—'}</td>
+                            <td className="py-2.5 pr-4 font-mono">{p.email}</td>
+                            <td className="py-2.5 pr-4">
+                              {userRoles.map((ur) => `${ur.role}:${ur.approval_status}`).join(', ') || 'customer'}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {tab === 'workforce' && (
               <div className="space-y-6">
-                {projects.map(proj => (
-                  <div key={proj.id} className="p-5 border border-slate-250 bg-white rounded-2xl shadow-sm space-y-4">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="text-sm font-bold text-slate-800">{proj.name}</h3>
-                        <p className="text-[10px] text-slate-400 font-semibold">Active Engineers: {proj.engineers.join(', ')}</p>
+                <div className="rounded-2xl bg-white border border-slate-200 p-6">
+                  <h2 className="text-base font-bold text-[#0A2A43] mb-4">Leave Requests</h2>
+                  <div className="space-y-2.5">
+                    {leaveRequests.map((l) => (
+                      <div key={l.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div>
+                          <span className="font-bold capitalize">{l.leave_type}</span> ({l.start_date} → {l.end_date}) · {l.reason}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono px-2 py-0.5 rounded bg-white border border-slate-200">{l.status}</span>
+                          {l.status === 'pending' && (
+                            <>
+                              <button type="button" onClick={() => handleLeaveDecision(l.id, 'approved')} className="text-emerald-700 font-semibold">Approve</button>
+                              <button type="button" onClick={() => handleLeaveDecision(l.id, 'rejected')} className="text-rose-700 font-semibold">Reject</button>
+                            </>
+                          )}
+                        </div>
                       </div>
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded uppercase">
-                        {proj.status}
-                      </span>
-                    </div>
+                    ))}
+                    {leaveRequests.length === 0 && <p className="text-xs text-slate-500">No leave requests.</p>}
+                  </div>
+                </div>
 
-                    <div className="flex gap-2">
-                      <button 
-                        onClick={() => handleAdvanceMilestone(proj.id, proj.status)}
-                        className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[10px] font-bold transition-all flex items-center gap-1"
-                      >
-                        Advance Milestone <FaArrowRight size={8} />
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 overflow-x-auto">
+                  <h2 className="text-base font-bold text-[#0A2A43] mb-4">Recent Attendance</h2>
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-slate-200 text-slate-500">
+                      <tr>
+                        <th className="py-2 pr-4">Date</th>
+                        <th className="py-2 pr-4">User ID</th>
+                        <th className="py-2 pr-4">Check In</th>
+                        <th className="py-2 pr-4">Check Out</th>
+                        <th className="py-2 pr-4">Method</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {attendance.map((a) => (
+                        <tr key={a.id}>
+                          <td className="py-2 pr-4 font-mono">{a.work_date}</td>
+                          <td className="py-2 pr-4 font-mono text-[11px]">{a.user_id.slice(0, 8)}...</td>
+                          <td className="py-2 pr-4">{new Date(a.check_in_at).toLocaleTimeString()}</td>
+                          <td className="py-2 pr-4">{a.check_out_at ? new Date(a.check_out_at).toLocaleTimeString() : '—'}</td>
+                          <td className="py-2 pr-4">{a.verification_method}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {tab === 'updates' && (
+              <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                <h2 className="text-base font-bold text-[#0A2A43]">Work Update Reviews</h2>
+                {workUpdates.map((w) => (
+                  <div key={w.id} className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div>
+                      <div className="font-bold text-[#0A2A43]">{w.task_title} ({w.work_date})</div>
+                      <div className="text-slate-600">{w.work_description}</div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono px-2 py-0.5 rounded bg-white border border-slate-200">{w.status}</span>
+                      <button type="button" onClick={() => handleWorkUpdateDecision(w.id, 'Approved')} className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                        <CheckCircle2 size={14} /> Approve
+                      </button>
+                      <button type="button" onClick={() => handleWorkUpdateDecision(w.id, 'Revision Required')} className="inline-flex items-center gap-1 text-amber-700 font-semibold">
+                        <XCircle size={14} /> Revise
                       </button>
                     </div>
-
-                    <div className="pt-3 border-t border-slate-100 space-y-2">
-                      <span className="text-[9px] font-bold uppercase text-slate-400 tracking-wider block">Add Dev Log Note</span>
-                      <div className="flex gap-2">
-                        <input 
-                          type="text" 
-                          placeholder="Update status message..."
-                          value={developerNote}
-                          onChange={(e) => setDeveloperNote(e.target.value)}
-                          className="flex-1 text-xs font-semibold p-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500 bg-slate-50/20" 
-                        />
-                        <button 
-                          onClick={() => handlePostNote(proj.id)}
-                          className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition-all"
-                        >
-                          Post Log
-                        </button>
-                      </div>
-                    </div>
                   </div>
                 ))}
+                {workUpdates.length === 0 && <p className="text-xs text-slate-500">No work updates submitted yet.</p>}
               </div>
-            </div>
-          )}
+            )}
 
-          {activeTab === 'assessments' && (
-            <div className="space-y-6">
-              <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Assessments Inbox</h2>
-              <div className="space-y-4">
-                {assessments.length === 0 ? (
-                  <p className="text-xs text-slate-400 font-semibold italic text-center py-6 border border-dashed border-slate-200 rounded-xl">No assessments generated by customers yet.</p>
-                ) : (
-                  assessments.map(asm => (
-                    <div key={asm.id} className="p-5 border border-slate-200 bg-white rounded-xl shadow-sm space-y-3">
-                      <div className="flex justify-between items-start border-b border-slate-100 pb-2">
-                        <div>
-                          <h3 className="text-xs font-bold text-slate-800">{asm.formData.companyName} Review</h3>
-                          <p className="text-[10px] text-slate-400 font-semibold">{asm.timestamp}</p>
-                        </div>
-                        <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">{asm.complexity} Complexity</span>
-                      </div>
-                      <p className="text-xs text-slate-600 leading-relaxed font-semibold">{asm.summary}</p>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'tickets' && (
-            <div className="space-y-6">
-              <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Support Queue</h2>
-              <div className="space-y-4">
-                {tickets.map(tkt => (
-                  <div key={tkt.id} className="p-4 border border-slate-200 bg-white rounded-xl shadow-sm space-y-3">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="text-xs font-bold text-slate-800">{tkt.subject}</h3>
-                        <p className="text-[9px] text-slate-400 font-bold uppercase">{tkt.id} • {tkt.date}</p>
-                      </div>
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${tkt.status === 'Open' ? 'bg-amber-100 text-amber-700 animate-pulse' : 'bg-slate-100 text-slate-600'}`}>{tkt.status}</span>
-                    </div>
-
-                    <div className="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs text-slate-600 leading-relaxed font-semibold">
-                      {tkt.messages[tkt.messages.length - 1]?.text}
-                    </div>
-
-                    {tkt.status === 'Open' && (
-                      <div className="pt-2 border-t border-slate-100 space-y-2">
-                        <span className="text-[9px] font-bold uppercase text-slate-400 tracking-wider block">Reply to Ticket</span>
-                        <div className="flex gap-2">
-                          <input 
-                            type="text" 
-                            placeholder="Type reply message..." 
-                            value={replyText}
-                            onChange={(e) => setReplyText(e.target.value)}
-                            className="flex-1 text-xs font-semibold p-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-amber-500 bg-slate-50/20" 
-                          />
-                          <button 
-                            onClick={() => handleReplyTicket(tkt.id)}
-                            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition-all"
-                          >
-                            Send Reply
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'invoices' && (
-            <div className="space-y-6">
-              <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">Invoices History</h2>
-              <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="bg-slate-50 text-[10px] font-bold text-slate-400 uppercase tracking-widest border-b border-slate-150">
-                      <th className="p-3">Invoice ID</th>
-                      <th className="p-3">Customer Plan</th>
-                      <th className="p-3">Issue Date</th>
-                      <th className="p-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 font-semibold text-slate-600">
-                    {invoices.map(inv => (
-                      <tr key={inv.id}>
-                        <td className="p-3 text-slate-900">{inv.id}</td>
-                        <td className="p-3">{inv.plan}</td>
-                        <td className="p-3 text-slate-400">{inv.date}</td>
-                        <td className="p-3">
-                          <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded uppercase">
-                            {inv.status}
-                          </span>
-                        </td>
-                      </tr>
+            {tab === 'documents' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <form onSubmit={handleIssueDocument} className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 space-y-3.5 h-fit">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Issue Official Document / Certificate</h2>
+                  <select
+                    required
+                    value={docForm.targetUserId}
+                    onChange={(e) => {
+                      const prof = profiles.find((p) => p.id === e.target.value)
+                      setDocForm({ ...docForm, targetUserId: e.target.value, recipientName: prof?.full_name || prof?.email || '' })
+                    }}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                  >
+                    <option value="">Select recipient...</option>
+                    {profiles.map((p) => (
+                      <option key={p.id} value={p.id}>{p.full_name || p.email}</option>
                     ))}
-                  </tbody>
-                </table>
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Recipient full name"
+                    value={docForm.recipientName}
+                    onChange={(e) => setDocForm({ ...docForm, recipientName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                  />
+                  <select
+                    value={docForm.documentType}
+                    onChange={(e) => setDocForm({ ...docForm, documentType: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                  >
+                    {['Offer Letter', 'Internship Letter', 'Experience Certificate', 'Completion Certificate', 'Appreciation Certificate', 'Letter of Recommendation'].map((dt) => (
+                      <option key={dt} value={dt}>{dt}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Program / Document title"
+                    value={docForm.documentTitle}
+                    onChange={(e) => setDocForm({ ...docForm, documentTitle: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                  />
+                  <button type="submit" className="w-full py-2.5 rounded-xl bg-[#0A2A43] text-white text-xs font-semibold">
+                    Approve &amp; Issue Document
+                  </button>
+                </form>
+
+                <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 space-y-2.5">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Issued Credentials</h2>
+                  {documents.map((d) => (
+                    <div key={d.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                      <div>
+                        <span className="font-bold text-[#0A2A43]">{d.recipient_name}</span> — {d.document_type} ({d.document_title})
+                      </div>
+                      <span className="font-mono text-[#2563EB]">{d.verification_code}</span>
+                    </div>
+                  ))}
+                  {documents.length === 0 && <p className="text-xs text-slate-500">No documents issued yet.</p>}
+                </div>
               </div>
-            </div>
-          )}
-        </main>
+            )}
+
+            {tab === 'support' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Support Tickets</h2>
+                  {tickets.map((t) => (
+                    <div key={t.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                      <div className="flex justify-between font-bold">
+                        <span>{t.ticket_number}: {t.subject}</span>
+                        <span className="font-mono">{t.status}</span>
+                      </div>
+                      <p className="text-slate-600 mt-1">{t.description}</p>
+                    </div>
+                  ))}
+                  {tickets.length === 0 && <p className="text-xs text-slate-500">No support tickets.</p>}
+                </div>
+
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Service Enquiries</h2>
+                  {enquiries.map((eq) => (
+                    <div key={eq.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                      <div className="font-bold">{eq.name} ({eq.email}) — {eq.service_name}</div>
+                      <p className="text-slate-600 mt-1">{eq.description}</p>
+                    </div>
+                  ))}
+                  {enquiries.length === 0 && <p className="text-xs text-slate-500">No service enquiries yet.</p>}
+                </div>
+              </div>
+            )}
+
+            {tab === 'announcements' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <form onSubmit={handlePublishAnnouncement} className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Publish Announcement</h2>
+                  <input type="text" required placeholder="Title" value={annForm.title} onChange={(e) => setAnnForm({ ...annForm, title: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <select value={annForm.audience} onChange={(e) => setAnnForm({ ...annForm, audience: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                    <option value="all">All Users</option>
+                    <option value="staff">Employees &amp; Interns</option>
+                    <option value="customers">Customers &amp; Partners</option>
+                  </select>
+                  <textarea rows={3} required placeholder="Message..." value={annForm.body} onChange={(e) => setAnnForm({ ...annForm, body: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <button type="submit" className="w-full py-2.5 rounded-xl bg-[#0A2A43] text-white text-xs font-semibold">
+                    Publish
+                  </button>
+                </form>
+
+                <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 space-y-2.5">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Published Announcements</h2>
+                  {announcements.map((a) => (
+                    <div key={a.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                      <div className="font-bold text-[#0A2A43]">{a.title} <span className="font-mono text-[10px] text-slate-400">({a.audience})</span></div>
+                      <p className="text-slate-600 mt-0.5">{a.body}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   )
 }
-
-export default AdminPortal

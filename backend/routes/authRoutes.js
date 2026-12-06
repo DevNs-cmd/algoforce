@@ -22,10 +22,16 @@ const authLimiter = rateLimit({
     message: { success: false, message: 'Too many auth attempts. Please try again later.' }
 })
 
+const getJwtSecret = () => {
+    const secret = process.env.JWT_SECRET
+    if (!secret) throw new Error('JWT_SECRET environment variable is required')
+    return secret
+}
+
 const signToken = (userId) => {
     return jwt.sign(
         { userId },
-        process.env.JWT_SECRET || 'algoforce-dev-secret',
+        getJwtSecret(),
         { expiresIn: '7d' }
     )
 }
@@ -128,7 +134,7 @@ router.get('/me', async (req, res) => {
         }
 
         const token = authHeader.split(' ')[1]
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'algoforce-dev-secret')
+        const decoded = jwt.verify(token, getJwtSecret())
         const user = await findUserById(decoded.userId)
         if (!user) {
             return res.status(404).json({ success: false, message: 'User not found' })
