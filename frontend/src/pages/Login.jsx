@@ -88,7 +88,14 @@ export default function Login() {
         await login(loginEmail, loginPassword)
       }
     } catch (err) {
-      setError(err.message || 'Authentication failed.')
+      const msg = err?.message || 'Authentication failed.'
+      if (/invalid login credentials/i.test(msg)) {
+        setError("Invalid email or password. If this is your first time on the AlgoForce portal, please click 'Create Account' above to register first.")
+      } else if (/email not confirmed/i.test(msg)) {
+        setError('Please confirm your email address using the verification link sent to your inbox before signing in.')
+      } else {
+        setError(msg)
+      }
     } finally {
       setLoading(false)
     }
@@ -101,7 +108,12 @@ export default function Login() {
       const target = nextParam || PORTAL_META[portal].defaultNext
       await loginWithGoogle(`/login?portal=${portal}&next=${encodeURIComponent(target)}`)
     } catch (err) {
-      setError(err.message || 'Google sign-in could not be initiated.')
+      const msg = err?.message || 'Google sign-in could not be initiated.'
+      if (/provider is not enabled/i.test(msg)) {
+        setError('Google sign-in is not yet enabled in Supabase Authentication → Providers → Google.')
+      } else {
+        setError(msg)
+      }
       setLoading(false)
     }
   }
