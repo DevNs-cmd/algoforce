@@ -337,10 +337,6 @@ export default function Intelligence() {
         <header className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 text-xs">
             <div className="flex items-center gap-2.5 text-slate-500 font-medium">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Wire
-              </span>
               <span>{todayFormatted}</span>
               <button
                 type="button"
