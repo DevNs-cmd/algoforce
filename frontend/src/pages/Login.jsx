@@ -24,7 +24,7 @@ const PORTAL_META = {
 }
 
 export default function Login() {
-  const { login, signup, sendMagicLink, loginWithGoogle, resetPassword, isAuthenticated, approvedRoles } = useAuth()
+  const { login, signup, sendMagicLink, loginWithGoogle, resetPassword, isAuthenticated, approvedRoles, rolesReady } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -56,24 +56,47 @@ export default function Login() {
     if (p && PORTAL_META[p]) setPortal(p)
   }, [location.search])
 
-  // Redirect once authenticated based on server-approved roles
+  // Redirect once authenticated AND server-approved roles have loaded
   useEffect(() => {
-    if (!isAuthenticated) return
+    if (!isAuthenticated || !rolesReady) return
+
+    const isStaffRole = approvedRoles.some((r) =>
+      ['intern', 'employee', 'team_lead', 'manager', 'hr_ops', 'admin'].includes(r)
+    )
+    const isAdminRole = approvedRoles.includes('admin')
+
     if (nextParam && nextParam.startsWith('/')) {
       navigate(nextParam, { replace: true })
       return
     }
-    if (portal === 'admin' && approvedRoles.includes('admin')) {
+
+    if (portal === 'admin') {
+      if (isAdminRole) {
+        navigate('/admin', { replace: true })
+      } else {
+        setError('Your account does not have approved Administrator access. Contact AlgoForce Admin or switch portal.')
+      }
+      return
+    }
+
+    if (portal === 'staff') {
+      if (isStaffRole) {
+        navigate('/workspace', { replace: true })
+      } else {
+        setError('Your account does not have approved Employee/Intern access yet. Ask an Admin to approve your role or invite you.')
+      }
+      return
+    }
+
+    // Default portal ('client' or navbar Login): route automatically by highest approved role
+    if (isAdminRole) {
       navigate('/admin', { replace: true })
-    } else if (
-      portal === 'staff' &&
-      approvedRoles.some((r) => ['employee', 'intern', 'manager', 'admin'].includes(r))
-    ) {
+    } else if (isStaffRole) {
       navigate('/workspace', { replace: true })
     } else {
       navigate('/client', { replace: true })
     }
-  }, [isAuthenticated, approvedRoles, portal, nextParam, navigate])
+  }, [isAuthenticated, rolesReady, approvedRoles, portal, nextParam, navigate])
 
   const handleLogin = async (e) => {
     e.preventDefault()

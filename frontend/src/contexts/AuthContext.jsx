@@ -9,6 +9,7 @@ export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null)
   const [company, setCompany] = useState(null)
   const [approvedRoles, setApprovedRoles] = useState(['customer'])
+  const [rolesReady, setRolesReady] = useState(false)
   const [loading, setLoading] = useState(true)
 
   // Prevent duplicate in-flight company loads
@@ -42,6 +43,8 @@ export const AuthProvider = ({ children }) => {
         }
       } catch {
         setApprovedRoles(['customer'])
+      } finally {
+        setRolesReady(true)
       }
 
       let comp = await getUserCompany(authUser.id)
@@ -183,7 +186,7 @@ export const AuthProvider = ({ children }) => {
 
   const isAuthenticated = !!session && !!user
   const isAdmin = approvedRoles.includes('admin')
-  const isStaff = approvedRoles.some((r) => ['employee', 'intern', 'manager', 'admin'].includes(r))
+  const isStaff = approvedRoles.some((r) => ['employee', 'intern', 'team_lead', 'manager', 'hr_ops', 'admin'].includes(r))
   const hasRole = useCallback((r) => approvedRoles.includes(r), [approvedRoles])
 
   return (
@@ -193,6 +196,7 @@ export const AuthProvider = ({ children }) => {
         session,
         company,
         loading,
+        rolesReady,
         isAuthenticated,
         userDisplayName,
         approvedRoles,
