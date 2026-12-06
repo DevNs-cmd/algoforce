@@ -33,6 +33,7 @@ const ADMIN_TABS = [
   { id: 'announcements', label: 'Announcements', icon: Megaphone },
   { id: 'invitations', label: 'Invitations & Tasks', icon: UserPlus },
   { id: 'intelligence', label: 'Intelligence CMS', icon: Newspaper },
+  { id: 'ecosystem', label: 'CRM, Partners & CMS', icon: CheckCircle2 },
 ]
 
 export default function AdminPortal() {
@@ -56,6 +57,10 @@ export default function AdminPortal() {
   const [pushForm, setPushForm] = useState({ title: '', body: '', url: '/intelligence', category: 'ai_news', audience: 'all' })
   const [pushLogs, setPushLogs] = useState([])
   const [pushSubscribersCount, setPushSubscribersCount] = useState(0)
+  const [projectBriefs, setProjectBriefs] = useState([])
+  const [partnerApps, setPartnerApps] = useState([])
+  const [communityReports, setCommunityReports] = useState([])
+  const [oppForm, setOppForm] = useState({ title: '', organisation: '', category: 'Internships', apply_url: '', source_name: '', description: '' })
   const [inviteForm, setInviteForm] = useState({ email: '', fullName: '', role: 'employee', departmentSlug: 'engineering-ai' })
   const [newsSources, setNewsSources] = useState([])
   const [newsRuns, setNewsRuns] = useState([])
@@ -70,7 +75,7 @@ export default function AdminPortal() {
   const loadAll = useCallback(async () => {
     setLoading(true)
     try {
-      const [pRes, rRes, aRes, lRes, wRes, dRes, tRes, eRes, annRes, invRes, accRes, newsCatRes] = await Promise.all([
+      const [pRes, rRes, aRes, lRes, wRes, dRes, tRes, eRes, annRes, invRes, accRes, newsCatRes, pbRes, paRes, crRes] = await Promise.all([
         supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(100),
         supabase.from('user_roles').select('*').order('assigned_at', { ascending: false }).limit(200),
         supabase.from('attendance').select('*').order('work_date', { ascending: false }).limit(100),
@@ -83,6 +88,9 @@ export default function AdminPortal() {
         supabase.from('employee_invitations').select('*').order('created_at', { ascending: false }).limit(50),
         supabase.from('access_requests').select('*').order('created_at', { ascending: false }).limit(50),
         supabase.from('news_articles').select('category_slug').eq('status', 'published').limit(200),
+        supabase.from('project_briefs').select('*').order('created_at', { ascending: false }).limit(50),
+        supabase.from('partner_applications').select('*').order('created_at', { ascending: false }).limit(50),
+        supabase.from('community_reports').select('*').order('created_at', { ascending: false }).limit(50),
       ])
       setProfiles(pRes.data || [])
       setRoles(rRes.data || [])
@@ -96,6 +104,9 @@ export default function AdminPortal() {
       setInvitations(invRes.data || [])
       setAccessRequests(accRes.data || [])
       setNewsStats(newsCatRes.data || [])
+      setProjectBriefs(pbRes.data || [])
+      setPartnerApps(paRes.data || [])
+      setCommunityReports(crRes.data || [])
 
       if (session?.access_token) {
         fetch(`${API_BASE}/intelligence/admin/overview`, {
@@ -1068,6 +1079,149 @@ export default function AdminPortal() {
                       </div>
                     ))
                   )}
+                </div>
+              </div>
+            )}
+
+            {tab === 'ecosystem' && (
+              <div className="space-y-6">
+                {/* Build Studio CRM Leads */}
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Build Studio Leads &amp; Briefs ({projectBriefs.length})</h2>
+                  {projectBriefs.length === 0 ? (
+                    <p className="text-xs text-slate-500">No Build Studio briefs submitted yet.</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {projectBriefs.map((pb) => (
+                        <div key={pb.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                          <div>
+                            <div className="font-bold text-[#0A2A43]">{pb.title} · {pb.project_type}</div>
+                            <div className="text-slate-600">{pb.contact_email} · Budget: {pb.budget_range || 'TBD'} · Timeline: {pb.expected_timeline || 'TBD'}</div>
+                          </div>
+                          <select
+                            value={pb.status}
+                            onChange={async (e) => {
+                              await supabase.from('project_briefs').update({ status: e.target.value }).eq('id', pb.id)
+                              loadAll()
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold"
+                          >
+                            {['draft', 'submitted', 'in_review', 'proposal_sent', 'converted', 'archived'].map((st) => (
+                              <option key={st} value={st}>{st}</option>
+                            ))}
+                          </select>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Partner Applications */}
+                  <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                    <h2 className="text-base font-bold text-[#0A2A43]">Partner Applications ({partnerApps.length})</h2>
+                    {partnerApps.length === 0 ? (
+                      <p className="text-xs text-slate-500">No partner applications yet.</p>
+                    ) : (
+                      partnerApps.map((pa) => (
+                        <div key={pa.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+                          <div className="flex justify-between font-bold text-[#0A2A43]">
+                            <span>{pa.organisation_name} ({pa.partner_type})</span>
+                            <span className="font-mono uppercase">{pa.status}</span>
+                          </div>
+                          <p className="text-slate-600">{pa.pitch}</p>
+                          {pa.status === 'pending' && (
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await fetch(`${API_BASE}/ecosystem/admin/partner-decision/${pa.id}`, {
+                                    method: 'POST',
+                                    headers: {
+                                      'Content-Type': 'application/json',
+                                      Authorization: `Bearer ${session?.access_token || ''}`,
+                                    },
+                                    body: JSON.stringify({ status: 'approved' }),
+                                  })
+                                  loadAll()
+                                }}
+                                className="px-3 py-1 rounded bg-emerald-600 text-white font-semibold"
+                              >
+                                Approve Partner
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await supabase.from('partner_applications').update({ status: 'rejected' }).eq('id', pa.id)
+                                  loadAll()
+                                }}
+                                className="px-3 py-1 rounded bg-rose-600 text-white font-semibold"
+                              >
+                                Reject
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {/* Opportunities CMS + Community Moderation */}
+                  <div className="space-y-6">
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault()
+                        const slug = `${oppForm.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50)}-${Date.now().toString(36)}`
+                        const { error } = await supabase.from('opportunities').insert({ ...oppForm, slug, status: 'active' })
+                        if (!error) {
+                          setNotice({ type: 'success', text: 'Opportunity published.' })
+                          setOppForm({ title: '', organisation: '', category: 'Internships', apply_url: '', source_name: '', description: '' })
+                        }
+                      }}
+                      className="rounded-2xl bg-white border border-slate-200 p-6 space-y-2.5"
+                    >
+                      <h2 className="text-base font-bold text-[#0A2A43]">Add Opportunity Listing</h2>
+                      <input type="text" required placeholder="Opportunity title" value={oppForm.title} onChange={(e) => setOppForm({ ...oppForm, title: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input type="text" required placeholder="Organisation" value={oppForm.organisation} onChange={(e) => setOppForm({ ...oppForm, organisation: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                        <select value={oppForm.category} onChange={(e) => setOppForm({ ...oppForm, category: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                          {['Internships', 'Hackathons', 'Startup Competitions', 'Fellowships', 'Grants', 'Events', 'Workshops', 'Developer Programs', 'Training Opportunities'].map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input type="url" required placeholder="Official Application URL" value={oppForm.apply_url} onChange={(e) => setOppForm({ ...oppForm, apply_url: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                        <input type="text" required placeholder="Source attribution" value={oppForm.source_name} onChange={(e) => setOppForm({ ...oppForm, source_name: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                      </div>
+                      <textarea rows={2} required placeholder="Description..." value={oppForm.description} onChange={(e) => setOppForm({ ...oppForm, description: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                      <button type="submit" className="w-full py-2 rounded-xl bg-[#0A2A43] text-white text-xs font-semibold">Publish Opportunity</button>
+                    </form>
+
+                    <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-2.5">
+                      <h2 className="text-base font-bold text-[#0A2A43]">Community Moderation Reports ({communityReports.length})</h2>
+                      {communityReports.length === 0 ? (
+                        <p className="text-xs text-slate-500">No open community abuse reports.</p>
+                      ) : (
+                        communityReports.map((cr) => (
+                          <div key={cr.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs flex justify-between items-center gap-2">
+                            <span>{cr.reason} ({cr.status})</span>
+                            {cr.status === 'open' && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (cr.post_id) await supabase.from('community_posts').update({ status: 'hidden' }).eq('id', cr.post_id)
+                                  await supabase.from('community_reports').update({ status: 'resolved' }).eq('id', cr.id)
+                                  loadAll()
+                                }}
+                                className="px-2.5 py-1 rounded bg-rose-600 text-white font-semibold"
+                              >
+                                Hide Post
+                              </button>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

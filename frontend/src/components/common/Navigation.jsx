@@ -264,6 +264,22 @@ const Navigation = () => {
               Intelligence
             </Link>
 
+            <Link to="/opportunities" className={navLinkClass(location.pathname === "/opportunities")}>
+              Opportunities
+            </Link>
+
+            <Link to="/knowledge" className={navLinkClass(location.pathname === "/knowledge")}>
+              Knowledge
+            </Link>
+
+            <Link to="/community" className={navLinkClass(location.pathname === "/community")}>
+              Community
+            </Link>
+
+            <Link to="/build-studio" className={navLinkClass(location.pathname === "/build-studio")}>
+              Build Studio
+            </Link>
+
             <Link to="/labs" className={navLinkClass(location.pathname === "/labs")}>
               Labs
             </Link>
@@ -357,8 +373,29 @@ const Navigation = () => {
                 <Link to="/intelligence" className="px-3 py-2 text-sm font-semibold text-[#2563EB] rounded-lg hover:bg-blue-50">
                   AlgoForce Intelligence
                 </Link>
+                <Link to="/opportunities" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
+                  Opportunities Directory
+                </Link>
+                <Link to="/knowledge" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
+                  Knowledge Hub
+                </Link>
+                <Link to="/community" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
+                  Community
+                </Link>
+                <Link to="/build-studio" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
+                  Build Studio
+                </Link>
+                <Link to="/launchpad" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
+                  Founder Launchpad
+                </Link>
+                <Link to="/partners" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
+                  Partner Network
+                </Link>
+                <Link to="/ai-workspace" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
+                  AI Workspace
+                </Link>
                 <Link to="/account" className="px-3 py-2 text-sm text-slate-700 rounded-lg hover:bg-slate-50 pl-6">
-                  • My Intelligence Hub
+                  • My AlgoForce Hub
                 </Link>
                 <Link to="/labs" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
                   AlgoForce Labs

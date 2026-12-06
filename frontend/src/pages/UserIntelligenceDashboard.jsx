@@ -147,9 +147,9 @@ export default function UserIntelligenceDashboard() {
               <UserCheck className="w-4 h-4" />
               Signed in as {user?.email}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#0A2A43]">My Intelligence Hub</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#0A2A43]">My AlgoForce Hub</h1>
             <p className="text-xs sm:text-sm text-slate-500">
-              Manage your followed AI & tech topics, saved briefs, and digest privacy settings.
+              Your personalized AI Intelligence, Opportunities, Knowledge, Launchpad, Build Studio, and Push preferences.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -158,6 +158,12 @@ export default function UserIntelligenceDashboard() {
               className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#0A2A43]"
             >
               Browse All News
+            </Link>
+            <Link
+              to="/ai-workspace"
+              className="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-semibold text-[#2563EB]"
+            >
+              AI Workspace
             </Link>
             {isStaff && (
               <Link
@@ -177,6 +183,27 @@ export default function UserIntelligenceDashboard() {
             )}
           </div>
         </div>
+
+        {/* Ecosystem Quick Launch */}
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { label: 'Intelligence', to: '/intelligence', desc: 'Live AI & tech wire' },
+            { label: 'Opportunities', to: '/opportunities', desc: 'Grants & programs' },
+            { label: 'Knowledge Hub', to: '/knowledge', desc: 'Guides & progress' },
+            { label: 'Community', to: '/community', desc: 'Builder threads' },
+            { label: 'Launchpad', to: '/launchpad', desc: 'Idea to MVP brief' },
+            { label: 'Build Studio', to: '/build-studio', desc: 'Scope a project' },
+          ].map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="bg-white border border-slate-200 rounded-2xl p-4 hover:border-[#2563EB] transition shadow-2xs"
+            >
+              <div className="text-xs font-bold text-[#0A2A43]">{item.label}</div>
+              <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
+            </Link>
+          ))}
+        </section>
 
         {/* Topic Onboarding / Customization */}
         <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">

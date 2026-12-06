@@ -39,6 +39,13 @@ const OperationsDashboard = lazy(() => import('./pages/OperationsDashboard'))
 const Intelligence = lazy(() => import('./pages/Intelligence'))
 const IntelligenceArticle = lazy(() => import('./pages/IntelligenceArticle'))
 const UserIntelligenceDashboard = lazy(() => import('./pages/UserIntelligenceDashboard'))
+const Opportunities = lazy(() => import('./pages/Opportunities'))
+const BuildStudio = lazy(() => import('./pages/BuildStudio'))
+const PartnerNetwork = lazy(() => import('./pages/PartnerNetwork'))
+const KnowledgeHub = lazy(() => import('./pages/KnowledgeHub'))
+const Community = lazy(() => import('./pages/Community'))
+const Launchpad = lazy(() => import('./pages/Launchpad'))
+const AIWorkspace = lazy(() => import('./pages/AIWorkspace'))
 const AIBuilder = lazy(() => import('./pages/AIBuilder'))
 const Academy = lazy(ROUTE_IMPORTS['/academy'])
 const Dashboard = lazy(() => import('./pages/Dashboard'))
@@ -229,6 +236,13 @@ const AppShell = () => {
             <Route path="/verify-certificate/:certificateId" element={<CertificateVerify />} />
             <Route path="/intelligence" element={<Intelligence />} />
             <Route path="/intelligence/:category/:slug" element={<IntelligenceArticle />} />
+            <Route path="/opportunities" element={<Opportunities />} />
+            <Route path="/knowledge" element={<KnowledgeHub />} />
+            <Route path="/community" element={<Community />} />
+            <Route path="/build-studio" element={<BuildStudio />} />
+            <Route path="/launchpad" element={<Launchpad />} />
+            <Route path="/partners" element={<PartnerNetwork />} />
+            <Route path="/ai-workspace" element={<AIWorkspace />} />
             <Route path="/account" element={<ProtectedRoute loginPortal="client"><UserIntelligenceDashboard /></ProtectedRoute>} />
             <Route path="/ai-builder" element={<AIBuilder />} />
             <Route path="/nexus" element={<Nexus />} />
