@@ -128,8 +128,10 @@ export default function Login() {
     setError('')
     setLoading(true)
     try {
-      const target = nextParam || PORTAL_META[portal].defaultNext
-      await loginWithGoogle(`/login?portal=${portal}&next=${encodeURIComponent(target)}`)
+      const redirectPath = nextParam
+        ? `/login?portal=${portal}&next=${encodeURIComponent(nextParam)}`
+        : `/login?portal=${portal}`
+      await loginWithGoogle(redirectPath)
     } catch (err) {
       const msg = err?.message || 'Google sign-in could not be initiated.'
       if (/provider is not enabled/i.test(msg)) {
