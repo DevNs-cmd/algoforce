@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Handshake, ArrowRight, CheckCircle2, ShieldCheck, Briefcase, Award, Sparkles, Send } from 'lucide-react'
 import SeoHead from '../components/common/SeoHead'
@@ -181,32 +182,41 @@ const Partnerships = () => {
           </div>
         </PondRippleSurface>
 
-        {/* 5 Partnership Models Grid */}
-        <SilkDrapeSurface className="rounded-[28px] sm:rounded-[32px] border border-slate-200/80 shadow-[0_18px_45px_-14px_rgba(9,41,65,0.1)] p-5 sm:p-8 md:p-10 mb-20">
-          <div className="space-y-8">
-          <div className="text-center mb-8">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#092941] bg-white px-3 py-1 rounded-md border border-slate-200 shadow-2xs">
-              Five Structured Engagement Models
-            </span>
+        {/* 5 Partnership Models Grid (Balanced 2 + 3 SaaS Layout) */}
+        <div className="rounded-3xl bg-white border border-slate-200 shadow-[0_18px_45px_-14px_rgba(10,42,67,0.08)] p-6 sm:p-10 mb-16 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
+            <div>
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2563EB]">
+                Five Structured Engagement Models
+              </span>
+              <h2 className="text-2xl font-bold text-[#0A2A43] mt-1">Choose How We Collaborate</h2>
+            </div>
+            <Link
+              to="/partners"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A2A43] text-white text-xs font-semibold hover:bg-[#071f32] self-start"
+            >
+              <span>Open Partner Network Portal</span>
+              <ArrowRight size={14} />
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
             {PARTNERSHIP_MODELS.map((item, idx) => (
-              <div 
+              <div
                 key={item.id}
-                className="rounded-3xl bg-gradient-to-b from-white via-white to-slate-50 border-t-2 border-t-white border-b-4 border-b-slate-300/90 border-x border-slate-200/90 shadow-[0_16px_35px_-6px_rgba(9,41,65,0.12),0_6px_14px_-4px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)] p-7 flex flex-col justify-between hover:-translate-y-1 transition-all duration-200"
+                className={`${idx < 2 ? 'md:col-span-3' : 'md:col-span-2'} rounded-2xl bg-slate-50/70 border border-slate-200 p-6 flex flex-col justify-between hover:border-[#2563EB]/60 hover:bg-white transition-all duration-200`}
               >
                 <div>
-                  <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-                    <span className="text-[11px] font-mono font-bold text-purple-900">
+                  <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200/70">
+                    <span className="text-[11px] font-mono font-bold text-[#2563EB]">
                       Model 0{idx + 1}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200">
-                      {item.subtitle.split('•')[0]}
+                    <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white text-slate-700 font-semibold border border-slate-200">
+                      {item.subtitle.split('•')[0].trim()}
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-[#092941] mb-2 leading-tight">
+                  <h3 className="text-lg font-bold text-[#0A2A43] mb-2 leading-tight">
                     {item.title}
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed font-normal mb-5">
@@ -215,8 +225,8 @@ const Partnerships = () => {
 
                   <div className="space-y-2 mb-6">
                     {item.benefits.map((b, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200/80 shadow-2xs">
-                        <CheckCircle2 size={13} className="text-[#092941] mt-0.5 flex-shrink-0" />
+                      <div key={i} className="flex items-start gap-2 text-xs text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200/70">
+                        <CheckCircle2 size={14} className="text-[#2563EB] mt-0.5 flex-shrink-0" />
                         <span className="font-medium leading-snug">{b}</span>
                       </div>
                     ))}
@@ -224,7 +234,7 @@ const Partnerships = () => {
                 </div>
 
                 <a href="#partner-form" onClick={() => setFormData(prev => ({ ...prev, partnershipModel: item.id }))}>
-                  <button className="w-full py-2.5 bg-gradient-to-b from-white to-slate-100 hover:to-slate-200 text-[#092941] border-t border-t-white border-b-2 border-b-slate-300 border-x border-slate-200 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-xs hover:-translate-y-0.5">
+                  <button className="w-full py-2.5 bg-white hover:bg-[#0A2A43] text-[#0A2A43] hover:text-white border border-slate-200 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
                     <span>Apply for this Model</span>
                     <ArrowRight size={13} />
                   </button>
@@ -232,8 +242,7 @@ const Partnerships = () => {
               </div>
             ))}
           </div>
-          </div>
-        </SilkDrapeSurface>
+        </div>
 
         {/* Partnership Trust & NDA Guarantees */}
         <div className="p-8 sm:p-11 rounded-3xl bg-gradient-to-r from-white via-slate-50 to-white border-t-2 border-t-white border-b-4 border-b-slate-300 border-x border-slate-200 shadow-[0_16px_35px_-4px_rgba(9,41,65,0.1),inset_0_1px_0_rgba(255,255,255,1)] mb-20">

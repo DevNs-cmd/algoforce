@@ -94,8 +94,22 @@ export default function AlgoForcePulse() {
     }
   }
 
-  if (!visible || subscribed) return null
   if (!supported && !iosNotStandalone) return null
+  if (subscribed) return null
+
+  if (!visible) {
+    return (
+      <button
+        type="button"
+        onClick={() => setVisible(true)}
+        aria-label="Open AlgoForce Pulse Notifications"
+        className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-slate-200 shadow-lg text-xs font-semibold text-[#0A2A43] hover:border-[#2563EB] transition"
+      >
+        <Bell size={14} className="text-[#2563EB]" />
+        <span className="hidden sm:inline">Alerts</span>
+      </button>
+    )
+  }
 
   return (
     <aside

@@ -2,6 +2,9 @@ const API_BASE_URL = import.meta.env.DEV
   ? ''
   : (import.meta.env.VITE_API_URL || 'https://algoforce-backend.onrender.com')
 
+const EDGE_PUSH_URL = `${import.meta.env.VITE_SUPABASE_URL || 'https://uszfrhgcpmupazqhihak.supabase.co'}/functions/v1/push-subscribe`
+const FALLBACK_VAPID_PUBLIC_KEY = 'BEAdRWNW3igiVSp6QlBEjbDDFf5UW8JLMrDzK0QhduTpO2w7ri_tbHpTDKH8jP0fvnTD5qRZ_Qt_E_N3pHwM-F4'
+
 export const PULSE_TOPICS = [
   { id: 'ai_news', label: 'Important AI News' },
   { id: 'tech_announcements', label: 'Major Tech Announcements' },
@@ -67,7 +70,7 @@ export async function getVapidPublicKey() {
   } catch {
     // Fallback to build-time env var
   }
-  return import.meta.env.VITE_VAPID_PUBLIC_KEY || ''
+  return import.meta.env.VITE_VAPID_PUBLIC_KEY || FALLBACK_VAPID_PUBLIC_KEY
 }
 
 export async function registerRootServiceWorker() {
@@ -123,23 +126,42 @@ export async function enableWebPushNotifications({
   const headers = { 'Content-Type': 'application/json' }
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
 
-  const res = await fetch(`${API_BASE_URL}/api/push/subscribe`, {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/push/subscribe`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        subscription: subscription.toJSON(),
+        topics,
+        frequencyLimit,
+        visitorToken,
+      }),
+    })
+    if (res.ok) {
+      const data = await res.json()
+      return { subscription, serverData: data }
+    }
+  } catch {
+    // Fallback to Supabase Edge Function when Render backend is sleeping
+  }
+
+  const edgeRes = await fetch(EDGE_PUSH_URL, {
     method: 'POST',
     headers,
     body: JSON.stringify({
+      action: 'subscribe',
       subscription: subscription.toJSON(),
       topics,
       frequencyLimit,
       visitorToken,
     }),
   })
-
-  const data = await res.json()
-  if (!res.ok) {
-    throw new Error(data.error || 'Could not save push subscription.')
+  const edgeData = await edgeRes.json()
+  if (!edgeRes.ok) {
+    throw new Error(edgeData.error || 'Could not save push subscription.')
   }
 
-  return { subscription, serverData: data }
+  return { subscription, serverData: edgeData }
 }
 
 export async function updatePushPreferences({ accessToken = null, topics, frequencyLimit }) {
@@ -149,18 +171,34 @@ export async function updatePushPreferences({ accessToken = null, topics, freque
   const headers = { 'Content-Type': 'application/json' }
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
 
-  const res = await fetch(`${API_BASE_URL}/api/push/preferences`, {
-    method: 'PATCH',
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/push/preferences`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({
+        endpoint: sub.endpoint,
+        visitorToken,
+        topics,
+        frequencyLimit,
+      }),
+    })
+    if (res.ok) return await res.json()
+  } catch {
+    // Fallback to Edge Function
+  }
+
+  const edgeRes = await fetch(EDGE_PUSH_URL, {
+    method: 'POST',
     headers,
     body: JSON.stringify({
+      action: 'preferences',
       endpoint: sub.endpoint,
-      visitorToken,
       topics,
       frequencyLimit,
     }),
   })
-  const data = await res.json()
-  if (!res.ok) throw new Error(data.error || 'Failed to update preferences.')
+  const data = await edgeRes.json()
+  if (!edgeRes.ok) throw new Error(data.error || 'Failed to update preferences.')
   return data
 }
 
@@ -174,6 +212,11 @@ export async function unsubscribeWebPush({ accessToken = null } = {}) {
       method: 'POST',
       headers,
       body: JSON.stringify({ endpoint: sub.endpoint, visitorToken }),
+    }).catch(() => {})
+    await fetch(EDGE_PUSH_URL, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ action: 'unsubscribe', endpoint: sub.endpoint }),
     }).catch(() => {})
     await sub.unsubscribe().catch(() => {})
   }

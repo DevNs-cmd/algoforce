@@ -134,11 +134,11 @@ const Products = () => {
           </div>
         </PondRippleSurface>
 
-        {/* Silk Drape Product Showcase */}
-        <SilkDrapeSurface className="rounded-[28px] sm:rounded-[32px] border border-slate-200/80 shadow-[0_18px_45px_-14px_rgba(9,41,65,0.1)] p-5 sm:p-8 md:p-10 mb-16">
-          {/* 3D Tactile Product Tab Switcher */}
-          <div className="flex items-center justify-center mb-8 overflow-x-auto pb-2 scrollbar-hide">
-            <div className="inline-flex p-2 rounded-2xl bg-gradient-to-b from-slate-200/90 to-slate-300/80 border-t border-t-white/80 border-b-2 border-b-slate-400/50 border-x border-slate-300/90 shadow-[inset_0_3px_8px_rgba(9,41,65,0.12),inset_0_1px_2px_rgba(0,0,0,0.08),0_2px_4px_rgba(255,255,255,0.9)] backdrop-blur-md">
+        {/* Clean SaaS Product Showcase */}
+        <div className="rounded-3xl bg-white border border-slate-200 shadow-[0_18px_45px_-14px_rgba(10,42,67,0.08)] p-5 sm:p-8 md:p-10 mb-16">
+          {/* Sleek Segmented Product Tab Switcher */}
+          <div className="flex items-center justify-center mb-8 overflow-x-auto pb-1 scrollbar-hide">
+            <div className="inline-flex p-1.5 rounded-2xl bg-slate-100 border border-slate-200 gap-1">
               {VERIFIED_PRODUCTS.map((prod, idx) => {
                 const Icon = prod.icon
                 const isActive = activeTab === idx
@@ -146,12 +146,13 @@ const Products = () => {
                   <button
                     key={prod.id}
                     onClick={() => setActiveTab(idx)}
-                    className={`flex items-center gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap ${isActive
-                        ? 'bg-gradient-to-b from-[#12395b] to-[#092941] text-white shadow-[0_8px_20px_rgba(9,41,65,0.38),0_2px_6px_rgba(9,41,65,0.2),inset_0_1px_1px_rgba(255,255,255,0.35)] border-t border-t-white/30 border-b-2 border-b-[#051724] -translate-y-0.5'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 active:translate-y-0'
-                      }`}
+                    className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
+                      isActive
+                        ? 'bg-[#0A2A43] text-white shadow-sm'
+                        : 'text-slate-600 hover:text-[#0A2A43] hover:bg-white'
+                    }`}
                   >
-                    <Icon size={15} className={isActive ? 'text-white' : 'text-slate-500'} />
+                    <Icon size={15} className={isActive ? 'text-blue-300' : 'text-slate-500'} />
                     <span>{prod.name.split(' ')[0]}</span>
                   </button>
                 )
@@ -159,16 +160,16 @@ const Products = () => {
             </div>
           </div>
 
-          {/* 3D Elevated Sliding Product Spotlight Card */}
-          <div className="max-w-5xl mx-auto mb-16">
+          {/* Crisp Product Spotlight Card */}
+          <div className="max-w-5xl mx-auto mb-12">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
-                initial={{ opacity: 0, y: 16, scale: 0.99 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -16, scale: 0.99 }}
-                transition={{ duration: 0.35, ease: 'easeOut' }}
-                className="rounded-3xl bg-gradient-to-b from-white via-white to-slate-50 border-t-2 border-t-white border-b-4 border-b-slate-300/90 border-x border-slate-200/90 shadow-[0_24px_55px_-6px_rgba(9,41,65,0.18),0_12px_24px_-6px_rgba(9,41,65,0.12),0_0_0_1px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1),inset_0_-1px_2px_rgba(9,41,65,0.03)] p-7 sm:p-11"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                className="rounded-3xl bg-slate-50/70 border border-slate-200 p-6 sm:p-10"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                   {/* Left: Product Info */}
@@ -218,25 +219,31 @@ const Products = () => {
 
                     <div className="flex flex-wrap items-center gap-3">
                       <Link to={current.ctaLink}>
-                        <button className="px-6 py-3.5 bg-gradient-to-b from-[#12395b] to-[#092941] hover:from-[#0d2d48] hover:to-[#071f32] text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all border-t border-t-white/30 border-b-2 border-b-[#051724] shadow-[0_10px_22px_rgba(9,41,65,0.32),inset_0_1px_0_rgba(255,255,255,0.25)] hover:-translate-y-0.5">
+                        <button className="px-6 py-3 bg-[#0A2A43] hover:bg-[#071f32] text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition shadow-sm">
                           <span>{current.ctaText}</span>
                           <ArrowRight size={14} />
                         </button>
                       </Link>
+                      <Link
+                        to="/build-studio"
+                        className="px-5 py-3 bg-white hover:bg-slate-100 text-[#0A2A43] border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold transition"
+                      >
+                        Scope Custom Build
+                      </Link>
                     </div>
                   </div>
 
-                  {/* Right: Technical Capabilities Box (Layered 3D Sub-card) */}
-                  <div className="lg:col-span-5 bg-gradient-to-b from-white to-slate-50/90 p-6 rounded-2xl border-t-2 border-t-white border-b-3 border-b-slate-300 border-x border-slate-200 shadow-[0_14px_30px_-4px_rgba(9,41,65,0.12),0_4px_10px_rgba(9,41,65,0.06),inset_0_1px_0_rgba(255,255,255,1)]">
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#092941] mb-4">
-                      Key Features & Technical Scope:
+                  {/* Right: Technical Capabilities Box */}
+                  <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#0A2A43] mb-4">
+                      Key Features &amp; Technical Scope
                     </div>
 
-                    <div className="space-y-3 mb-6">
+                    <div className="space-y-2.5 mb-6">
                       {current.keyCapabilities.map((f, i) => (
-                        <div key={i} className="flex items-start gap-2.5 text-xs text-slate-700 bg-white p-3 rounded-xl border-t border-t-white border-b-2 border-b-slate-200 border-x border-slate-200/90 shadow-[0_4px_10px_rgba(9,41,65,0.05),inset_0_1px_0_rgba(255,255,255,1)] hover:-translate-y-0.5 hover:shadow-[0_8px_16px_rgba(9,41,65,0.08)] transition-all">
-                          <CheckCircle2 size={15} className="text-[#092941] mt-0.5 flex-shrink-0" />
-                          <span className="font-semibold leading-snug">{f}</span>
+                        <div key={i} className="flex items-start gap-2.5 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                          <CheckCircle2 size={15} className="text-[#2563EB] mt-0.5 flex-shrink-0" />
+                          <span className="font-medium leading-snug">{f}</span>
                         </div>
                       ))}
                     </div>
@@ -256,7 +263,7 @@ const Products = () => {
               </motion.div>
             </AnimatePresence>
           </div>
-        </SilkDrapeSurface>
+        </div>
 
         {/* Interactive 3D Circular Gallery (temporarily commented out)
         <div className="mb-16 rounded-[28px] sm:rounded-[32px] bg-gradient-to-b from-white via-[#f8fbff] to-[#eef4fc] border border-[#dce6f5] shadow-[0_18px_45px_-14px_rgba(9,41,65,0.12)] p-6 sm:p-8">
