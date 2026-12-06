@@ -54,8 +54,44 @@ router.get('/sources', async (req, res) => {
   }
 })
 
+let lastAutoSyncAt = 0
+let inFlightSync = null
+const AUTO_SYNC_COOLDOWN_MS = 5 * 60 * 1000
+
+async function triggerStaleSyncIfNeeded() {
+  const service = getSupabase()
+  if (!service) return { refreshed: false, reason: 'service_role_not_configured' }
+  if (inFlightSync) return inFlightSync
+  if (Date.now() - lastAutoSyncAt < AUTO_SYNC_COOLDOWN_MS) {
+    return { refreshed: false, cached: true }
+  }
+
+  lastAutoSyncAt = Date.now()
+  inFlightSync = runNewsIngestion({
+    supabase: service,
+    triggerType: 'auto_refresh',
+    maxSources: 8,
+    maxItemsPerSource: 3,
+  })
+    .then((result) => ({ refreshed: true, articlesCreated: result.articlesCreated || 0 }))
+    .catch((err) => ({ refreshed: false, error: err.message }))
+    .finally(() => {
+      inFlightSync = null
+    })
+
+  return inFlightSync
+}
+
+router.post('/refresh', async (_req, res) => {
+  const outcome = await triggerStaleSyncIfNeeded()
+  return res.json(outcome)
+})
+
 router.get('/feed', optionalAuth, async (req, res) => {
   try {
+    // Trigger background refresh if feed is older than 5 minutes
+    void triggerStaleSyncIfNeeded()
+
     const supabase = getPublicClient(req)
     const {
       category = '',

@@ -16,6 +16,7 @@ import {
   Mail,
   ArrowRight,
   Clock,
+  RefreshCw,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../services/supabase'
@@ -74,6 +75,8 @@ export default function Intelligence() {
   const [searchQuery, setSearchQuery] = useState('')
   const [activeView, setActiveView] = useState('feed') // 'feed' | 'signal' | 'briefing'
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [refreshKey, setRefreshKey] = useState(0)
   const [error, setError] = useState('')
 
   // Newsletter state
@@ -175,7 +178,9 @@ export default function Intelligence() {
 
     const loadFeed = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/intelligence/feed?${params.toString()}`)
+        const res = await fetch(`${API_BASE_URL}/api/intelligence/feed?${params.toString()}`, {
+          cache: 'no-store',
+        })
         if (res.ok) {
           const data = await res.json()
           if (active && !data.error) {
@@ -224,7 +229,33 @@ export default function Intelligence() {
     return () => {
       active = false
     }
-  }, [selectedCategory, selectedSource, dateRange, sortBy, searchQuery])
+  }, [selectedCategory, selectedSource, dateRange, sortBy, searchQuery, refreshKey])
+
+  // Auto-sync live RSS/Atom feeds on page load/refresh (backend enforces 5-min cooldown)
+  useEffect(() => {
+    let active = true
+    fetch(`${API_BASE_URL}/api/intelligence/refresh`, { method: 'POST' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (active && data?.refreshed && data?.articlesCreated > 0) {
+          setRefreshKey((k) => k + 1)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleManualRefresh = async () => {
+    setRefreshing(true)
+    try {
+      await fetch(`${API_BASE_URL}/api/intelligence/refresh`, { method: 'POST' }).catch(() => {})
+    } finally {
+      setRefreshKey((k) => k + 1)
+      setRefreshing(false)
+    }
+  }
 
   const handleToggleSave = async (articleId) => {
     if (!isAuthenticated || !session?.access_token) return
@@ -307,6 +338,16 @@ export default function Intelligence() {
                 Live Wire
               </span>
               <span>{todayFormatted}</span>
+              <button
+                type="button"
+                onClick={handleManualRefresh}
+                disabled={refreshing}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition disabled:opacity-50"
+                title="Check for latest news"
+              >
+                <RefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin' : ''}`} />
+                {refreshing ? 'Updating...' : 'Refresh'}
+              </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
