@@ -188,9 +188,11 @@ export const AuthProvider = ({ children }) => {
     'User'
 
   const isAuthenticated = !!session && !!user
-  const isAdmin = approvedRoles.includes('admin')
-  const isStaff = approvedRoles.some((r) => ['employee', 'intern', 'team_lead', 'manager', 'hr_ops', 'admin'].includes(r))
-  const hasRole = useCallback((r) => approvedRoles.includes(r), [approvedRoles])
+  const ownerAdminEmail = 'dnsuman.12@gmail.com'
+  const isOwnerAdmin = String(user?.email || '').toLowerCase() === ownerAdminEmail
+  const isAdmin = isOwnerAdmin && approvedRoles.includes('admin')
+  const isStaff = isOwnerAdmin || approvedRoles.some((r) => ['employee', 'intern', 'team_lead', 'manager', 'hr_ops', 'admin'].includes(r))
+  const hasRole = useCallback((r) => (r === 'admin' ? isAdmin : approvedRoles.includes(r)), [approvedRoles, isAdmin])
 
   return (
     <AuthContext.Provider

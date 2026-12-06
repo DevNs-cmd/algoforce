@@ -51,6 +51,8 @@ export default function AdminPortal() {
   const [enquiries, setEnquiries] = useState([])
   const [announcements, setAnnouncements] = useState([])
   const [invitations, setInvitations] = useState([])
+  const [accessRequests, setAccessRequests] = useState([])
+  const [newsStats, setNewsStats] = useState([])
   const [inviteForm, setInviteForm] = useState({ email: '', fullName: '', role: 'employee', departmentSlug: 'engineering-ai' })
   const [newsSources, setNewsSources] = useState([])
   const [newsRuns, setNewsRuns] = useState([])
@@ -65,7 +67,7 @@ export default function AdminPortal() {
   const loadAll = useCallback(async () => {
     setLoading(true)
     try {
-      const [pRes, rRes, aRes, lRes, wRes, dRes, tRes, eRes, annRes, invRes] = await Promise.all([
+      const [pRes, rRes, aRes, lRes, wRes, dRes, tRes, eRes, annRes, invRes, accRes, newsCatRes] = await Promise.all([
         supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(100),
         supabase.from('user_roles').select('*').order('assigned_at', { ascending: false }).limit(200),
         supabase.from('attendance').select('*').order('work_date', { ascending: false }).limit(100),
@@ -76,6 +78,8 @@ export default function AdminPortal() {
         supabase.from('service_enquiries').select('*').order('created_at', { ascending: false }).limit(100),
         supabase.from('announcements').select('*').order('created_at', { ascending: false }).limit(50),
         supabase.from('employee_invitations').select('*').order('created_at', { ascending: false }).limit(50),
+        supabase.from('access_requests').select('*').order('created_at', { ascending: false }).limit(50),
+        supabase.from('news_articles').select('category_slug').eq('status', 'published').limit(200),
       ])
       setProfiles(pRes.data || [])
       setRoles(rRes.data || [])
@@ -87,6 +91,8 @@ export default function AdminPortal() {
       setEnquiries(eRes.data || [])
       setAnnouncements(annRes.data || [])
       setInvitations(invRes.data || [])
+      setAccessRequests(accRes.data || [])
+      setNewsStats(newsCatRes.data || [])
 
       if (session?.access_token) {
         fetch(`${API_BASE}/intelligence/admin/overview`, {
@@ -121,13 +127,60 @@ export default function AdminPortal() {
         },
         body: JSON.stringify(roleAssign),
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message || 'Role assignment failed.')
-      setNotice({ type: 'success', text: `Role ${roleAssign.role} (${roleAssign.approvalStatus}) assigned.` })
-      await loadAll()
-    } catch (err) {
-      setNotice({ type: 'error', text: err.message })
+      if (res.ok) {
+        setNotice({ type: 'success', text: `Role ${roleAssign.role} (${roleAssign.approvalStatus}) assigned.` })
+        await loadAll()
+        return
+      }
+    } catch {
+      // Fallback directly to Supabase RLS (owner admin)
     }
+
+    const { error: sbErr } = await supabase.from('user_roles').upsert(
+      {
+        user_id: roleAssign.targetUserId,
+        role: roleAssign.role,
+        approval_status: roleAssign.approvalStatus,
+        assigned_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id,role' }
+    )
+    if (sbErr) {
+      setNotice({ type: 'error', text: sbErr.message })
+    } else {
+      setNotice({ type: 'success', text: `Role ${roleAssign.role} (${roleAssign.approvalStatus}) saved.` })
+      await loadAll()
+    }
+  }
+
+  const handleReviewAccessRequest = async (reqRow, nextStatus) => {
+    setNotice({ type: '', text: '' })
+    const { error: reqErr } = await supabase
+      .from('access_requests')
+      .update({
+        status: nextStatus,
+        reviewed_at: new Date().toISOString(),
+      })
+      .eq('id', reqRow.id)
+
+    if (reqErr) {
+      setNotice({ type: 'error', text: reqErr.message })
+      return
+    }
+
+    if (nextStatus === 'approved') {
+      await supabase.from('user_roles').upsert(
+        {
+          user_id: reqRow.user_id,
+          role: reqRow.requested_role,
+          approval_status: 'approved',
+          assigned_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id,role' }
+      )
+    }
+    setNotice({ type: 'success', text: `Access request for ${reqRow.email} marked ${nextStatus}.` })
+    await loadAll()
   }
 
   const handleIssueDocument = async (e) => {
@@ -246,50 +299,214 @@ export default function AdminPortal() {
           <div className="p-12 text-center text-xs font-mono text-slate-500">Loading real-time organizational metrics...</div>
         ) : (
           <>
-            {tab === 'analytics' && (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {[
-                  { label: 'Registered Profiles', val: profiles.length },
-                  { label: 'Active Employees', val: approvedCountByRole('employee') },
-                  { label: 'Active Interns', val: approvedCountByRole('intern') },
-                  { label: 'Attendance Records', val: attendance.length },
-                  { label: 'Pending Leave Requests', val: leaveRequests.filter((l) => l.status === 'pending').length },
-                  { label: 'Work Updates', val: workUpdates.length },
-                  { label: 'Open Support Tickets', val: tickets.filter((t) => t.status !== 'Closed' && t.status !== 'Resolved').length },
-                  { label: 'Service Enquiries', val: enquiries.length },
-                ].map((stat) => (
-                  <div key={stat.label} className="rounded-2xl bg-white border border-slate-200 p-5">
-                    <span className="text-[11px] font-mono uppercase text-slate-500 block">{stat.label}</span>
-                    <span className="text-2xl font-extrabold text-[#0A2A43] mt-1 block">{stat.val}</span>
+            {tab === 'analytics' && (() => {
+              const roleDist = ['customer', 'partner', 'intern', 'employee', 'team_lead', 'manager', 'hr_ops', 'admin'].map((r) => ({
+                role: r,
+                count: approvedCountByRole(r),
+              }))
+              const maxRoleCount = Math.max(1, ...roleDist.map((x) => x.count))
+
+              const last7Days = Array.from({ length: 7 }, (_, i) => {
+                const d = new Date(Date.now() - (6 - i) * 86400000).toISOString().slice(0, 10)
+                return {
+                  date: d.slice(5),
+                  att: attendance.filter((a) => a.work_date === d).length,
+                  upd: workUpdates.filter((u) => (u.work_date || u.submitted_at?.slice(0, 10)) === d).length,
+                }
+              })
+              const maxDayOps = Math.max(1, ...last7Days.map((x) => x.att + x.upd))
+
+              const newsCatMap = {}
+              for (const n of newsStats) {
+                newsCatMap[n.category_slug] = (newsCatMap[n.category_slug] || 0) + 1
+              }
+              const topNewsCats = Object.entries(newsCatMap)
+                .map(([slug, count]) => ({ slug, count }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 6)
+              const maxNewsCat = Math.max(1, ...topNewsCats.map((x) => x.count))
+
+              return (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {[
+                      { label: 'Registered Profiles', val: profiles.length },
+                      { label: 'Pending Access Requests', val: accessRequests.filter((r) => r.status === 'pending').length },
+                      { label: 'Active Employees', val: approvedCountByRole('employee') },
+                      { label: 'Active Interns', val: approvedCountByRole('intern') },
+                      { label: 'Attendance Records', val: attendance.length },
+                      { label: 'Pending Leave Requests', val: leaveRequests.filter((l) => l.status === 'pending').length },
+                      { label: 'Published News Briefs', val: newsStats.length },
+                      { label: 'Service Enquiries', val: enquiries.length },
+                    ].map((stat) => (
+                      <div key={stat.label} className="rounded-2xl bg-white border border-slate-200 p-5">
+                        <span className="text-[11px] font-mono uppercase text-slate-500 block">{stat.label}</span>
+                        <span className="text-2xl font-extrabold text-[#0A2A43] mt-1 block">{stat.val}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            )}
+
+                  {/* Visual Graphs Row */}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Graph 1: 7-Day Operations Activity */}
+                    <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+                      <div>
+                        <h3 className="text-sm font-bold text-[#0A2A43]">7-Day Workforce Activity</h3>
+                        <p className="text-[11px] text-slate-500">Daily check-ins &amp; work updates</p>
+                      </div>
+                      <div className="h-40 flex items-end justify-between gap-2 pt-4 border-b border-slate-100">
+                        {last7Days.map((day) => {
+                          const total = day.att + day.upd
+                          const pct = Math.round((total / maxDayOps) * 100)
+                          return (
+                            <div key={day.date} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                              <span className="text-[10px] font-mono text-slate-500">{total}</span>
+                              <div
+                                className="w-full max-w-[28px] rounded-t-lg bg-[#2563EB] transition-all"
+                                style={{ height: `${Math.max(6, pct)}%` }}
+                                title={`${day.date}: ${day.att} attendance, ${day.upd} updates`}
+                              />
+                              <span className="text-[10px] font-mono text-slate-400">{day.date}</span>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Graph 2: Approved Role Distribution */}
+                    <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                      <div>
+                        <h3 className="text-sm font-bold text-[#0A2A43]">Approved Role Breakdown</h3>
+                        <p className="text-[11px] text-slate-500">Live access distribution across portals</p>
+                      </div>
+                      <div className="space-y-2.5">
+                        {roleDist.map((item) => (
+                          <div key={item.role} className="space-y-1">
+                            <div className="flex justify-between text-[11px]">
+                              <span className="font-semibold text-slate-700 capitalize">{item.role.replace('_', ' ')}</span>
+                              <span className="font-mono text-[#0A2A43] font-bold">{item.count}</span>
+                            </div>
+                            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-[#0A2A43]"
+                                style={{ width: `${Math.round((item.count / maxRoleCount) * 100)}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Graph 3: Intelligence Category Coverage */}
+                    <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                      <div>
+                        <h3 className="text-sm font-bold text-[#0A2A43]">Intelligence News Coverage</h3>
+                        <p className="text-[11px] text-slate-500">Top published categories</p>
+                      </div>
+                      {topNewsCats.length === 0 ? (
+                        <p className="text-xs text-slate-500">No published articles yet.</p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {topNewsCats.map((cat) => (
+                            <div key={cat.slug} className="space-y-1">
+                              <div className="flex justify-between text-[11px]">
+                                <span className="font-semibold text-slate-700 capitalize truncate max-w-[170px]">
+                                  {cat.slug.replace(/-/g, ' ')}
+                                </span>
+                                <span className="font-mono text-[#2563EB] font-bold">{cat.count}</span>
+                              </div>
+                              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-purple-600"
+                                  style={{ width: `${Math.round((cat.count / maxNewsCat) * 100)}%` }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            })()}
 
             {tab === 'users' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <form onSubmit={handleAssignRole} className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-6 space-y-3.5 h-fit">
-                  <h2 className="text-base font-bold text-[#0A2A43]">Assign / Approve User Role</h2>
-                  <select
-                    required
-                    value={roleAssign.targetUserId}
-                    onChange={(e) => setRoleAssign({ ...roleAssign, targetUserId: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
-                  >
-                    <option value="">Select user...</option>
-                    {profiles.map((p) => (
-                      <option key={p.id} value={p.id}>{p.full_name || p.email} ({p.email})</option>
-                    ))}
-                  </select>
-                  <select
-                    value={roleAssign.role}
-                    onChange={(e) => setRoleAssign({ ...roleAssign, role: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
-                  >
-                    {['customer', 'partner', 'intern', 'employee', 'manager', 'admin'].map((r) => (
-                      <option key={r} value={r}>{r}</option>
-                    ))}
-                  </select>
+              <div className="space-y-6">
+                {/* Pending Access Requests Queue */}
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-bold text-[#0A2A43]">
+                      Portal Access Requests ({accessRequests.filter((r) => r.status === 'pending').length} pending)
+                    </h2>
+                  </div>
+                  {accessRequests.length === 0 ? (
+                    <p className="text-xs text-slate-500">No portal access requests submitted yet.</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {accessRequests.map((reqRow) => (
+                        <div key={reqRow.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                          <div className="space-y-0.5">
+                            <div className="font-bold text-[#0A2A43]">
+                              {reqRow.full_name || reqRow.email} <span className="font-mono text-slate-500">({reqRow.email})</span>
+                            </div>
+                            <div className="text-slate-600">
+                              Requested: <span className="font-semibold text-[#2563EB] capitalize">{reqRow.requested_role}</span> · {reqRow.reason}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {reqRow.status === 'pending' ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleReviewAccessRequest(reqRow, 'approved')}
+                                  className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700"
+                                >
+                                  Approve &amp; Grant
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleReviewAccessRequest(reqRow, 'rejected')}
+                                  className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700"
+                                >
+                                  Reject
+                                </button>
+                              </>
+                            ) : (
+                              <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-mono text-[10px] uppercase">
+                                {reqRow.status}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <form onSubmit={handleAssignRole} className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-6 space-y-3.5 h-fit">
+                    <h2 className="text-base font-bold text-[#0A2A43]">Assign / Approve User Role</h2>
+                    <select
+                      required
+                      value={roleAssign.targetUserId}
+                      onChange={(e) => setRoleAssign({ ...roleAssign, targetUserId: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                    >
+                      <option value="">Select user...</option>
+                      {profiles.map((p) => (
+                        <option key={p.id} value={p.id}>{p.full_name || p.email} ({p.email})</option>
+                      ))}
+                    </select>
+                    <select
+                      value={roleAssign.role}
+                      onChange={(e) => setRoleAssign({ ...roleAssign, role: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                    >
+                      {['customer', 'partner', 'intern', 'employee', 'team_lead', 'manager', 'hr_ops', 'admin'].map((r) => (
+                        <option key={r} value={r}>{r}</option>
+                      ))}
+                    </select>
                   <select
                     value={roleAssign.approvalStatus}
                     onChange={(e) => setRoleAssign({ ...roleAssign, approvalStatus: e.target.value })}
@@ -330,6 +547,7 @@ export default function AdminPortal() {
                     </tbody>
                   </table>
                 </div>
+              </div>
               </div>
             )}
 

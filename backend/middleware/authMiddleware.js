@@ -84,9 +84,13 @@ export async function optionalAuth(req, _res, next) {
   return next()
 }
 
+const OWNER_ADMIN_EMAIL = 'dnsuman.12@gmail.com'
+
 export function requireRole(...allowedRoles) {
   return (req, res, next) => {
-    const roles = req.user?.roles || []
+    const email = String(req.user?.email || '').toLowerCase()
+    const rawRoles = req.user?.roles || []
+    const roles = rawRoles.filter((r) => r !== 'admin' || email === OWNER_ADMIN_EMAIL)
     const ok = allowedRoles.some((r) => roles.includes(r))
     if (!ok) {
       return res.status(403).json({

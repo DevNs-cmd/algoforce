@@ -78,19 +78,11 @@ export default function Login() {
 
     if (portalExplicit) {
       if (portal === 'admin') {
-        if (isAdminRole) {
-          navigate('/admin', { replace: true })
-        } else {
-          setError('Your account does not have approved Administrator access. Contact AlgoForce Admin or switch portal.')
-        }
+        navigate('/admin', { replace: true })
         return
       }
       if (portal === 'staff') {
-        if (isStaffRole) {
-          navigate('/workspace', { replace: true })
-        } else {
-          setError('Your account does not have approved Employee/Intern access yet. Ask an Admin to approve your role or invite you.')
-        }
+        navigate('/workspace', { replace: true })
         return
       }
       navigate('/client', { replace: true })
