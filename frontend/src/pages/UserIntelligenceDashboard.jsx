@@ -10,8 +10,17 @@ import {
   UserCheck,
   Newspaper,
   Mail,
+  Bell,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import {
+  PULSE_TOPICS,
+  enableWebPushNotifications,
+  getCurrentPushSubscription,
+  sendSelfTestPush,
+  unsubscribeWebPush,
+  updatePushPreferences,
+} from '../utils/webPush'
 
 const API_BASE_URL = import.meta.env.DEV
   ? ''
@@ -28,6 +37,12 @@ export default function UserIntelligenceDashboard() {
   const [digestFrequency, setDigestFrequency] = useState('daily')
   const [statusMsg, setStatusMsg] = useState('')
   const [loading, setLoading] = useState(true)
+
+  // AlgoForce Pulse browser notification preferences
+  const [pushActive, setPushActive] = useState(false)
+  const [pushTopics, setPushTopics] = useState(['ai_news', 'tech_announcements', 'daily_briefings', 'product_updates'])
+  const [pushFreq, setPushFreq] = useState('standard')
+  const [pushMsg, setPushMsg] = useState('')
 
   const headers = useMemo(
     () => ({
@@ -58,6 +73,8 @@ export default function UserIntelligenceDashboard() {
       setPersonalizedArticles(
         prefs.length > 0 ? allFeed.filter((a) => prefs.includes(a.category_slug)) : allFeed
       )
+      const sub = await getCurrentPushSubscription().catch(() => null)
+      setPushActive(Boolean(sub))
     } finally {
       setLoading(false)
     }
@@ -228,6 +245,134 @@ export default function UserIntelligenceDashboard() {
               </button>
             </div>
           </div>
+        </section>
+
+        {/* Browser Push Notifications (AlgoForce Pulse) */}
+        <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-[#0A2A43] flex items-center gap-2">
+                <Bell className="w-5 h-5 text-[#2563EB]" />
+                AlgoForce Pulse — Chrome Browser Notifications
+              </h2>
+              <p className="text-xs text-slate-500">
+                Receive real-time web push notifications directly in Chrome without installing an app.
+              </p>
+            </div>
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${pushActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+              {pushActive ? 'Active on This Browser' : 'Not Enabled'}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {PULSE_TOPICS.filter((t) => !t.staffOnly || isStaff).map((t) => {
+              const on = pushTopics.includes(t.id)
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() =>
+                    setPushTopics((prev) => (prev.includes(t.id) ? prev.filter((x) => x !== t.id) : [...prev, t.id]))
+                  }
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                    on ? 'bg-[#0A2A43] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-700">Frequency Limit:</span>
+              <select
+                value={pushFreq}
+                onChange={(e) => setPushFreq(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white"
+              >
+                <option value="realtime">Realtime (max 1/min)</option>
+                <option value="standard">Standard (max 1/hour)</option>
+                <option value="daily_digest">Daily Digest (max 1/day)</option>
+              </select>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {!pushActive ? (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setPushMsg('')
+                    try {
+                      await enableWebPushNotifications({
+                        accessToken: session?.access_token,
+                        topics: pushTopics,
+                        frequencyLimit: pushFreq,
+                      })
+                      setPushActive(true)
+                      setPushMsg('Notifications enabled on this browser.')
+                    } catch (err) {
+                      setPushMsg(err.message)
+                    }
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold"
+                >
+                  Enable Notifications
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setPushMsg('')
+                      try {
+                        await updatePushPreferences({
+                          accessToken: session?.access_token,
+                          topics: pushTopics,
+                          frequencyLimit: pushFreq,
+                        })
+                        setPushMsg('Notification preferences saved.')
+                      } catch (err) {
+                        setPushMsg(err.message)
+                      }
+                    }}
+                    className="px-4 py-2 rounded-xl bg-[#0A2A43] text-white text-xs font-semibold"
+                  >
+                    Save Push Settings
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setPushMsg('')
+                      try {
+                        await sendSelfTestPush({ accessToken: session?.access_token })
+                        setPushMsg('Test notification dispatched from backend.')
+                      } catch (err) {
+                        setPushMsg(err.message)
+                      }
+                    }}
+                    className="px-4 py-2 rounded-xl bg-slate-100 text-[#0A2A43] text-xs font-semibold hover:bg-slate-200"
+                  >
+                    Send Test Push
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await unsubscribeWebPush({ accessToken: session?.access_token })
+                      setPushActive(false)
+                      setPushMsg('Unsubscribed from browser push notifications.')
+                    }}
+                    className="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100"
+                  >
+                    Unsubscribe
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {pushMsg && <p className="text-xs font-medium text-[#2563EB]">{pushMsg}</p>}
         </section>
 
         {/* Personalized Feed + Saved + History Grid */}

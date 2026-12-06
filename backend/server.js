@@ -11,6 +11,7 @@ import projectRoutes from './routes/projectRoutes.js'
 import nexusRoutes from './routes/nexus.js'
 import operationsRoutes from './routes/operationsRoutes.js'
 import intelligenceRoutes from './routes/intelligenceRoutes.js'
+import pushRoutes from './routes/pushRoutes.js'
 
 // Initialize Express app
 const app = express()
@@ -117,6 +118,7 @@ app.use('/api/ai', aiRoutes)
 app.use('/api/projects', projectRoutes)
 app.use('/api/operations', operationsRoutes)
 app.use('/api/intelligence', intelligenceRoutes)
+app.use('/api/push', pushRoutes)
 
 // Root endpoint (keep-alive / sanity check)
 app.get('/', (req, res) => {

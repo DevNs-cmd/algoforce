@@ -13,6 +13,7 @@ import SplashScreen from './components/common/SplashScreen'
 import Breadcrumbs from './components/common/Breadcrumbs'
 import GlassShatterProvider from './components/common/GlassShatterTransition'
 import CookieConsentBanner from './components/common/CookieConsentBanner'
+import AlgoForcePulse from './components/common/AlgoForcePulse'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import { ROUTE_IMPORTS } from './utils/routePreload'
 
@@ -268,6 +269,7 @@ const AppShell = () => {
         </div>
       )}
       <CookieConsentBanner />
+      <AlgoForcePulse />
     </div>
     </GlassShatterProvider>
   )

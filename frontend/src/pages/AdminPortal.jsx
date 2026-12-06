@@ -53,6 +53,9 @@ export default function AdminPortal() {
   const [invitations, setInvitations] = useState([])
   const [accessRequests, setAccessRequests] = useState([])
   const [newsStats, setNewsStats] = useState([])
+  const [pushForm, setPushForm] = useState({ title: '', body: '', url: '/intelligence', category: 'ai_news', audience: 'all' })
+  const [pushLogs, setPushLogs] = useState([])
+  const [pushSubscribersCount, setPushSubscribersCount] = useState(0)
   const [inviteForm, setInviteForm] = useState({ email: '', fullName: '', role: 'employee', departmentSlug: 'engineering-ai' })
   const [newsSources, setNewsSources] = useState([])
   const [newsRuns, setNewsRuns] = useState([])
@@ -103,6 +106,16 @@ export default function AdminPortal() {
             setNewsSources(intel.sources || [])
             setNewsRuns(intel.runs || [])
             setPendingArticles(intel.pendingReview || [])
+          })
+          .catch(() => {})
+
+        fetch(`${API_BASE}/push/admin/stats`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        })
+          .then((r) => r.json())
+          .then((ps) => {
+            setPushSubscribersCount(ps.activeSubscribers || 0)
+            setPushLogs(ps.logs || [])
           })
           .catch(() => {})
       }
@@ -982,6 +995,79 @@ export default function AdminPortal() {
                       <p className="text-slate-600 mt-0.5">{a.body}</p>
                     </div>
                   ))}
+                </div>
+
+                {/* AlgoForce Pulse Web Push Broadcast */}
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    setNotice({ type: '', text: '' })
+                    const res = await fetch(`${API_BASE}/push/admin/send`, {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${session?.access_token || ''}`,
+                      },
+                      body: JSON.stringify(pushForm),
+                    })
+                    const data = await res.json()
+                    if (res.ok) {
+                      setNotice({
+                        type: 'success',
+                        text: `Push campaign sent: ${data.sentCount || 0} delivered, ${data.expiredCleaned || 0} expired cleaned.`,
+                      })
+                      setPushForm({ title: '', body: '', url: '/intelligence', category: 'ai_news', audience: 'all' })
+                      loadAll()
+                    } else {
+                      setNotice({ type: 'error', text: data.error || 'Push broadcast failed.' })
+                    }
+                  }}
+                  className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-bold text-[#0A2A43]">Send Browser Push (AlgoForce Pulse)</h2>
+                    <span className="text-[11px] font-mono text-[#2563EB]">{pushSubscribersCount} active</span>
+                  </div>
+                  <input type="text" required placeholder="Notification title" value={pushForm.title} onChange={(e) => setPushForm({ ...pushForm, title: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <textarea rows={2} required placeholder="Short notification message..." value={pushForm.body} onChange={(e) => setPushForm({ ...pushForm, body: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <div className="grid grid-cols-2 gap-2">
+                    <select value={pushForm.category} onChange={(e) => setPushForm({ ...pushForm, category: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                      <option value="ai_news">AI News</option>
+                      <option value="tech_announcements">Tech Announcements</option>
+                      <option value="daily_briefings">Daily Briefings</option>
+                      <option value="startup_opportunities">Startup Opportunities</option>
+                      <option value="events">Events</option>
+                      <option value="product_updates">Product Updates</option>
+                      <option value="workforce">Workforce Staff</option>
+                    </select>
+                    <select value={pushForm.audience} onChange={(e) => setPushForm({ ...pushForm, audience: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                      <option value="all">Public Subscribers</option>
+                      <option value="staff">Staff Only</option>
+                    </select>
+                  </div>
+                  <input type="text" placeholder="Target URL (e.g. /intelligence)" value={pushForm.url} onChange={(e) => setPushForm({ ...pushForm, url: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <button type="submit" className="w-full py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-semibold">
+                    Send Web Push Now
+                  </button>
+                </form>
+
+                <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 space-y-2.5">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Recent Web Push Deliveries</h2>
+                  {pushLogs.length === 0 ? (
+                    <p className="text-xs text-slate-500">No browser push campaigns sent yet.</p>
+                  ) : (
+                    pushLogs.slice(0, 6).map((log) => (
+                      <div key={log.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs flex items-center justify-between gap-2">
+                        <div>
+                          <div className="font-bold text-[#0A2A43]">{log.title}</div>
+                          <div className="text-slate-600">{log.body}</div>
+                        </div>
+                        <span className="font-mono text-[11px] text-[#2563EB] flex-shrink-0">
+                          {log.sent_count} sent
+                        </span>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             )}

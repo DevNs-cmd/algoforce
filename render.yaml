@@ -26,6 +26,12 @@ services:
         sync: false
       - key: CRON_SECRET
         sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
     healthCheckPath: /api/health
 
   # Automated Hourly News Ingestion Cron (set CRON_SECRET & BACKEND_URL in Render)
