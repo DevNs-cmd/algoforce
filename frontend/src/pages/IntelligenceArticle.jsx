@@ -205,6 +205,19 @@ export default function IntelligenceArticle() {
             {article.title}
           </h1>
 
+          {article.image_url && (
+            <div className="rounded-2xl overflow-hidden border border-slate-200 aspect-[16/9] bg-slate-100">
+              <img
+                src={article.image_url}
+                alt={article.title}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none'
+                }}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+
           {/* Grounded AI Summary */}
           <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-[#2563EB] uppercase tracking-wider">

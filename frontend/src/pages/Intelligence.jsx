@@ -7,7 +7,6 @@ import {
   BookmarkCheck,
   Calendar,
   ExternalLink,
-  Filter,
   Flame,
   Newspaper,
   Search,
@@ -24,6 +23,40 @@ import { supabase } from '../services/supabase'
 const API_BASE_URL = import.meta.env.DEV
   ? ''
   : (import.meta.env.VITE_API_URL || 'https://algoforce-backend.onrender.com')
+
+function ArticleCover({ article, className = 'aspect-[16/9]', badge = null }) {
+  const [imgFailed, setImgFailed] = useState(false)
+  const hasImage = Boolean(article?.image_url && !imgFailed)
+
+  return (
+    <div className={`relative overflow-hidden bg-[#0A2A43] ${className}`}>
+      {hasImage ? (
+        <img
+          src={article.image_url}
+          alt={article.title}
+          loading="lazy"
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+        />
+      ) : (
+        <div className="w-full h-full bg-gradient-to-br from-[#0A2A43] via-[#133b5c] to-[#1d4ed8] p-5 flex flex-col justify-between text-white">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-blue-200">
+            <span>{article?.primary_source_name || 'AlgoForce Wire'}</span>
+            <span>{article?.category_slug?.replace(/-/g, ' ')}</span>
+          </div>
+          <p className="text-sm sm:text-base font-bold leading-snug line-clamp-2 text-white/95">
+            {article?.title}
+          </p>
+        </div>
+      )}
+      {badge && (
+        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-white/95 backdrop-blur-xs text-[#0A2A43] text-[10px] font-bold uppercase tracking-wider shadow-xs">
+          {badge}
+        </span>
+      )}
+    </div>
+  )
+}
 
 export default function Intelligence() {
   const { isAuthenticated, session } = useAuth()
@@ -86,7 +119,7 @@ export default function Intelligence() {
         supabase.from('news_sources').select('id, slug, name, source_family, homepage_url, trust_tier').eq('is_enabled', true),
         supabase
           .from('news_articles')
-          .select('id, slug, title, category_slug, primary_source_name, published_at, ai_summary, why_it_matters, source_count, trending_score, tags')
+          .select('id, slug, title, category_slug, primary_source_name, published_at, ai_summary, why_it_matters, image_url, source_count, trending_score, tags')
           .eq('status', 'published')
           .order('trending_score', { ascending: false })
           .limit(12),
@@ -137,7 +170,7 @@ export default function Intelligence() {
       dateRange,
       sort: sortBy,
       q: searchQuery.trim(),
-      limit: '24',
+      limit: '27',
     })
 
     const loadFeed = async () => {
@@ -175,7 +208,7 @@ export default function Intelligence() {
           ? query.order('trending_score', { ascending: false }).order('published_at', { ascending: false })
           : query.order('published_at', { ascending: false })
 
-        const { data, error: sbErr } = await query.limit(24)
+        const { data, error: sbErr } = await query.limit(27)
         if (!active) return
         if (sbErr) setError(sbErr.message)
         else setArticles(data || [])
@@ -237,8 +270,22 @@ export default function Intelligence() {
     }
   }
 
-  const featuredArticle = articles.find((a) => a.is_featured) || articles[0] || null
-  const remainingArticles = featuredArticle ? articles.filter((a) => a.id !== featuredArticle.id) : articles
+  // Prefer a lead story that has an image when available
+  const leadStory =
+    articles.find((a) => a.is_featured && a.image_url) ||
+    articles.find((a) => a.image_url) ||
+    articles[0] ||
+    null
+  const nonLead = leadStory ? articles.filter((a) => a.id !== leadStory.id) : articles
+  const topWire = nonLead.slice(0, 4)
+  const gridArticles = nonLead.slice(4)
+
+  const todayFormatted = new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date())
 
   return (
     <div className="min-h-screen bg-[#f8fafc] pt-24 pb-20">
@@ -246,157 +293,167 @@ export default function Intelligence() {
         <title>AlgoForce Intelligence — AI, Research & Technology News</title>
         <meta
           name="description"
-          content="Continuously updated AI, LLM, agentic systems, semiconductors, and startup intelligence curated from official labs and research feeds."
+          content="Continuously updated AI, LLM, agentic systems, semiconductors, and startup news curated from official labs and research publications."
         />
       </Helmet>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Header Hero */}
-        <div className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div className="max-w-2xl space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-[#2563EB] text-xs font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                AlgoForce Intelligence • Automated Multi-Source Feed
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-[#0A2A43] tracking-tight">
-                AI, Research & Technology Intelligence
-              </h1>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Verified updates ingested from official AI labs, arXiv research preprints, and leading technology publications—deduplicated, categorized, and summarized with source attribution.
-              </p>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        {/* Editorial Publication Masthead */}
+        <header className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 text-xs">
+            <div className="flex items-center gap-2.5 text-slate-500 font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live Wire
+              </span>
+              <span>{todayFormatted}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setActiveView('feed')}
-                className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${
                   activeView === 'feed'
-                    ? 'bg-[#0A2A43] text-white shadow-sm'
+                    ? 'bg-[#0A2A43] text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                <Newspaper className="w-4 h-4" />
-                Live Feed
+                <Newspaper className="w-3.5 h-3.5" />
+                Front Page
               </button>
               <button
                 onClick={() => setActiveView('signal')}
-                className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${
                   activeView === 'signal'
-                    ? 'bg-[#0A2A43] text-white shadow-sm'
+                    ? 'bg-[#0A2A43] text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                <Activity className="w-4 h-4" />
-                AlgoForce Signal
+                <Activity className="w-3.5 h-3.5" />
+                Signal
               </button>
               <button
                 onClick={() => setActiveView('briefing')}
-                className={`px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${
                   activeView === 'briefing'
-                    ? 'bg-[#0A2A43] text-white shadow-sm'
+                    ? 'bg-[#0A2A43] text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                <Flame className="w-4 h-4" />
+                <Flame className="w-3.5 h-3.5" />
                 Daily Briefing
               </button>
               <Link
                 to={isAuthenticated ? '/account' : '/login'}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition"
+                className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition"
               >
-                {isAuthenticated ? 'My Feed & Saved' : 'Sign in to Personalize'}
+                {isAuthenticated ? 'My Saved Feed' : 'Sign in'}
               </Link>
             </div>
           </div>
-        </div>
 
-        {/* View 1: Live Feed */}
-        {activeView === 'feed' && (
-          <>
-            {/* Search & Filters */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div className="md:col-span-5 relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search AI models, labs, funding, chips..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                  />
-                </div>
-
-                <div className="md:col-span-3">
-                  <select
-                    value={selectedSource}
-                    onChange={(e) => setSelectedSource(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                  >
-                    <option value="all">All Verified Sources</option>
-                    {sources.map((s) => (
-                      <option key={s.slug} value={s.slug}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="md:col-span-2">
-                  <select
-                    value={dateRange}
-                    onChange={(e) => setDateRange(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                  >
-                    <option value="all">Any Time</option>
-                    <option value="24h">Past 24 Hours</option>
-                    <option value="7d">Past 7 Days</option>
-                    <option value="30d">Past 30 Days</option>
-                  </select>
-                </div>
-
-                <div className="md:col-span-2">
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                  >
-                    <option value="latest">Latest First</option>
-                    <option value="trending">Trending Signal</option>
-                  </select>
-                </div>
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#2563EB]">
+                <Sparkles className="w-3.5 h-3.5" />
+                AlgoForce Intelligence Edition
               </div>
-
-              {/* 15 Category Pills */}
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                <Filter className="w-4 h-4 text-slate-400 flex-shrink-0" />
-                <button
-                  onClick={() => setSelectedCategory('all')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
-                    selectedCategory === 'all'
-                      ? 'bg-[#0A2A43] text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  All Topics
-                </button>
-                {categories.map((cat) => (
-                  <button
-                    key={cat.slug}
-                    onClick={() => setSelectedCategory(cat.slug)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
-                      selectedCategory === cat.slug
-                        ? 'bg-[#2563EB] text-white'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
-                  >
-                    {cat.name}
-                  </button>
-                ))}
-              </div>
+              <h1 className="text-3xl sm:text-5xl font-bold text-[#0A2A43] tracking-tight leading-none">
+                AI &amp; Technology Dispatch
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
+                Automated reporting from official AI labs, arXiv preprints, and global technology publications—summarized with original source attribution.
+              </p>
             </div>
 
+            {/* Compact Search Bar */}
+            <div className="w-full lg:w-80 relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search headlines, labs, models..."
+                className="w-full pl-10 pr-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              />
+            </div>
+          </div>
+
+          {/* Newspaper Section Navigation Strip */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pt-3 border-t border-slate-100 pb-1">
+            <button
+              onClick={() => setSelectedCategory('all')}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                selectedCategory === 'all'
+                  ? 'bg-[#0A2A43] text-white'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              Top Stories
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat.slug}
+                onClick={() => setSelectedCategory(cat.slug)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                  selectedCategory === cat.slug
+                    ? 'bg-[#2563EB] text-white'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        {/* Secondary Filter Strip */}
+        {activeView === 'feed' && (
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={selectedSource}
+                onChange={(e) => setSelectedSource(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              >
+                <option value="all">All Publications</option>
+                {sources.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={dateRange}
+                onChange={(e) => setDateRange(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              >
+                <option value="all">Any Time</option>
+                <option value="24h">Past 24 Hours</option>
+                <option value="7d">Past 7 Days</option>
+                <option value="30d">Past 30 Days</option>
+              </select>
+
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              >
+                <option value="latest">Latest Dispatch</option>
+                <option value="trending">Most Trending</option>
+              </select>
+            </div>
+
+            <span className="text-xs text-slate-500 font-medium">
+              {articles.length} verified dispatches
+            </span>
+          </div>
+        )}
+
+        {/* View 1: Editorial Front Page */}
+        {activeView === 'feed' && (
+          <>
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-sm">
                 {error}
@@ -404,169 +461,224 @@ export default function Intelligence() {
             )}
 
             {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <div key={n} className="bg-white border border-slate-200 rounded-2xl p-6 h-60 animate-pulse" />
+                  <div key={n} className="bg-white border border-slate-200 rounded-2xl h-72 animate-pulse" />
                 ))}
               </div>
             ) : articles.length === 0 ? (
-              <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-3">
+              <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center space-y-3">
                 <Newspaper className="w-10 h-10 text-slate-300 mx-auto" />
-                <h2 className="text-lg font-bold text-[#0A2A43]">No intelligence briefs match this filter yet</h2>
+                <h2 className="text-lg font-bold text-[#0A2A43]">No stories match this filter</h2>
                 <p className="text-sm text-slate-500 max-w-md mx-auto">
-                  Try clearing your search or filters, or run an ingestion sync from the Admin News CMS to pull the latest official RSS and arXiv updates.
+                  Try clearing your search or switching back to Top Stories.
                 </p>
               </div>
             ) : (
               <div className="space-y-8">
-                {/* Featured Lead Story */}
-                {featuredArticle && (
-                  <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-md transition">
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-3 py-1 rounded-full bg-blue-50 text-[#2563EB] text-xs font-bold uppercase tracking-wide">
-                          {featuredArticle.category_slug.replace(/-/g, ' ')}
-                        </span>
-                        <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
-                          {featuredArticle.primary_source_name}
-                        </span>
-                        {featuredArticle.source_count > 1 && (
-                          <span className="px-2.5 py-1 rounded-full bg-purple-50 text-purple-800 text-xs font-semibold">
-                            {featuredArticle.source_count} sources tracked
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs text-slate-500 flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5" />
-                        {new Date(featuredArticle.published_at).toLocaleDateString()}
-                      </span>
-                    </div>
+                {/* Front Page Lead + Top Headlines Wire */}
+                {leadStory && (
+                  <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    {/* Lead Story (8 cols) */}
+                    <article className="lg:col-span-8 group bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                      <Link to={`/intelligence/${leadStory.category_slug}/${leadStory.slug}`}>
+                        <ArticleCover
+                          article={leadStory}
+                          className="aspect-[16/9] sm:aspect-[21/10]"
+                          badge="Lead Story"
+                        />
+                      </Link>
 
-                    <Link to={`/intelligence/${featuredArticle.category_slug}/${featuredArticle.slug}`}>
-                      <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2A43] hover:text-[#2563EB] transition mb-3">
-                        {featuredArticle.title}
-                      </h2>
-                    </Link>
+                      <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-4">
+                        <div className="space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-[#2563EB] uppercase tracking-wide">
+                                {leadStory.category_slug.replace(/-/g, ' ')}
+                              </span>
+                              <span className="text-slate-300">•</span>
+                              <span className="font-semibold text-slate-700">{leadStory.primary_source_name}</span>
+                            </div>
+                            <span className="text-slate-500 flex items-center gap-1">
+                              <Calendar className="w-3.5 h-3.5" />
+                              {new Date(leadStory.published_at).toLocaleDateString()}
+                            </span>
+                          </div>
 
-                    <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
-                      {featuredArticle.ai_summary}
-                    </p>
+                          <Link to={`/intelligence/${leadStory.category_slug}/${leadStory.slug}`}>
+                            <h2 className="text-2xl sm:text-3xl font-bold text-[#0A2A43] group-hover:text-[#2563EB] transition leading-tight">
+                              {leadStory.title}
+                            </h2>
+                          </Link>
 
-                    {featuredArticle.why_it_matters && (
-                      <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3.5 text-xs sm:text-sm text-slate-700 mb-5">
-                        <strong className="text-[#0A2A43]">Why it matters: </strong>
-                        {featuredArticle.why_it_matters}
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100">
-                      <div className="flex items-center gap-4">
-                        <Link
-                          to={`/intelligence/${featuredArticle.category_slug}/${featuredArticle.slug}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
-                        >
-                          Read Full Brief & Ask AI
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                        <a
-                          href={featuredArticle.canonical_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
-                        >
-                          Original Source
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-
-                      {isAuthenticated ? (
-                        <button
-                          onClick={() => handleToggleSave(featuredArticle.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700"
-                        >
-                          {savedIds.has(featuredArticle.id) ? (
-                            <>
-                              <BookmarkCheck className="w-3.5 h-3.5 text-[#2563EB]" />
-                              Saved
-                            </>
-                          ) : (
-                            <>
-                              <Bookmark className="w-3.5 h-3.5" />
-                              Save
-                            </>
-                          )}
-                        </button>
-                      ) : (
-                        <Link to="/login" className="text-xs font-semibold text-slate-500 hover:text-[#2563EB]">
-                          Sign in to save
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* Article Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {remainingArticles.map((article) => (
-                    <article
-                      key={article.id}
-                      className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2563EB] text-[11px] font-bold uppercase tracking-wide truncate max-w-[160px]">
-                            {article.category_slug.replace(/-/g, ' ')}
-                          </span>
-                          <span className="text-[11px] text-slate-500 flex items-center gap-1 flex-shrink-0">
-                            <Clock className="w-3 h-3" />
-                            {article.read_time_minutes} min
-                          </span>
-                        </div>
-
-                        <Link to={`/intelligence/${article.category_slug}/${article.slug}`}>
-                          <h3 className="text-base font-bold text-[#0A2A43] hover:text-[#2563EB] transition line-clamp-2">
-                            {article.title}
-                          </h3>
-                        </Link>
-
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
-                          {article.ai_summary}
-                        </p>
-                      </div>
-
-                      <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold text-slate-700 truncate">{article.primary_source_name}</p>
-                          <p className="text-[11px] text-slate-400">
-                            {new Date(article.published_at).toLocaleDateString()}
+                          <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+                            {leadStory.ai_summary}
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2 flex-shrink-0">
+                        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-4">
+                            <Link
+                              to={`/intelligence/${leadStory.category_slug}/${leadStory.slug}`}
+                              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB] hover:underline"
+                            >
+                              Read Full Dispatch
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                            <a
+                              href={leadStory.canonical_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
+                            >
+                              Source
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          </div>
+
                           {isAuthenticated && (
                             <button
-                              onClick={() => handleToggleSave(article.id)}
-                              aria-label="Save article"
-                              className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
+                              onClick={() => handleToggleSave(leadStory.id)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700"
                             >
-                              {savedIds.has(article.id) ? (
-                                <BookmarkCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+                              {savedIds.has(leadStory.id) ? (
+                                <>
+                                  <BookmarkCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+                                  Saved
+                                </>
                               ) : (
-                                <Bookmark className="w-3.5 h-3.5" />
+                                <>
+                                  <Bookmark className="w-3.5 h-3.5" />
+                                  Save
+                                </>
                               )}
                             </button>
                           )}
-                          <Link
-                            to={`/intelligence/${article.category_slug}/${article.slug}`}
-                            className="px-3 py-1.5 rounded-lg bg-[#0A2A43] text-white text-xs font-semibold hover:bg-[#071f32]"
-                          >
-                            Brief
-                          </Link>
                         </div>
                       </div>
                     </article>
-                  ))}
-                </div>
+
+                    {/* Top Headlines Wire (4 cols) */}
+                    <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                          <h2 className="text-sm font-bold text-[#0A2A43] uppercase tracking-wider flex items-center gap-2">
+                            <TrendingUp className="w-4 h-4 text-[#2563EB]" />
+                            Top Headlines
+                          </h2>
+                          <span className="text-[11px] text-slate-400 font-semibold">Latest</span>
+                        </div>
+
+                        <div className="divide-y divide-slate-100">
+                          {topWire.map((item) => (
+                            <Link
+                              key={item.id}
+                              to={`/intelligence/${item.category_slug}/${item.slug}`}
+                              className="group py-3.5 first:pt-1 last:pb-1 flex gap-3 items-start"
+                            >
+                              <div className="w-20 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-slate-100">
+                                <ArticleCover article={item} className="w-full h-full" />
+                              </div>
+                              <div className="min-w-0 space-y-1">
+                                <span className="block text-[10px] font-bold text-[#2563EB] uppercase truncate">
+                                  {item.primary_source_name}
+                                </span>
+                                <h3 className="text-xs sm:text-sm font-bold text-[#0A2A43] group-hover:text-[#2563EB] transition line-clamp-2 leading-snug">
+                                  {item.title}
+                                </h3>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => setActiveView('signal')}
+                        className="mt-4 w-full py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-[#0A2A43] transition"
+                      >
+                        Explore AlgoForce Signal →
+                      </button>
+                    </aside>
+                  </section>
+                )}
+
+                {/* Visual News Grid */}
+                {gridArticles.length > 0 && (
+                  <section className="space-y-4">
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                      <h2 className="text-lg font-bold text-[#0A2A43]">Latest Intelligence Coverage</h2>
+                      <span className="text-xs text-slate-500">Updated from official feeds</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {gridArticles.map((article) => (
+                        <article
+                          key={article.id}
+                          className="group bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition"
+                        >
+                          <div>
+                            <Link to={`/intelligence/${article.category_slug}/${article.slug}`}>
+                              <ArticleCover article={article} className="aspect-[16/9]" />
+                            </Link>
+
+                            <div className="p-5 space-y-2.5">
+                              <div className="flex items-center justify-between gap-2 text-[11px]">
+                                <span className="font-bold text-[#2563EB] uppercase tracking-wide truncate">
+                                  {article.category_slug.replace(/-/g, ' ')}
+                                </span>
+                                <span className="text-slate-500 flex items-center gap-1 flex-shrink-0">
+                                  <Clock className="w-3 h-3" />
+                                  {article.read_time_minutes}m
+                                </span>
+                              </div>
+
+                              <Link to={`/intelligence/${article.category_slug}/${article.slug}`}>
+                                <h3 className="text-base font-bold text-[#0A2A43] group-hover:text-[#2563EB] transition line-clamp-2 leading-snug">
+                                  {article.title}
+                                </h3>
+                              </Link>
+
+                              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
+                                {article.ai_summary}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-2 bg-slate-50/50">
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-slate-700 truncate">{article.primary_source_name}</p>
+                              <p className="text-[11px] text-slate-400">
+                                {new Date(article.published_at).toLocaleDateString()}
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                              {isAuthenticated && (
+                                <button
+                                  onClick={() => handleToggleSave(article.id)}
+                                  aria-label="Save article"
+                                  className="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700"
+                                >
+                                  {savedIds.has(article.id) ? (
+                                    <BookmarkCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+                                  ) : (
+                                    <Bookmark className="w-3.5 h-3.5" />
+                                  )}
+                                </button>
+                              )}
+                              <Link
+                                to={`/intelligence/${article.category_slug}/${article.slug}`}
+                                className="px-3 py-1.5 rounded-lg bg-[#0A2A43] text-white text-xs font-semibold hover:bg-[#071f32]"
+                              >
+                                Read
+                              </Link>
+                            </div>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
             )}
           </>
@@ -638,7 +750,7 @@ export default function Intelligence() {
           </div>
         )}
 
-        {/* View 3: Daily Briefing & Newsletter */}
+        {/* View 3: Daily Briefing */}
         {activeView === 'briefing' && (
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
             <div>
@@ -662,14 +774,18 @@ export default function Intelligence() {
                 <Link
                   key={story.id}
                   to={`/intelligence/${story.category_slug}/${story.slug}`}
-                  className="p-4 rounded-2xl border border-slate-200 hover:border-[#2563EB] transition block space-y-1.5"
+                  className="p-4 rounded-2xl border border-slate-200 hover:border-[#2563EB] transition flex gap-3.5 items-start"
                 >
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
-                    <span className="font-bold text-[#2563EB] uppercase">{story.primary_source_name}</span>
-                    <span>{new Date(story.published_at).toLocaleDateString()}</span>
+                  <div className="w-24 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-slate-100">
+                    <ArticleCover article={story} className="w-full h-full" />
                   </div>
-                  <h3 className="text-sm font-bold text-[#0A2A43]">{story.title}</h3>
-                  <p className="text-xs text-slate-600 line-clamp-2">{story.ai_summary}</p>
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                      <span className="font-bold text-[#2563EB] uppercase truncate">{story.primary_source_name}</span>
+                      <span>{new Date(story.published_at).toLocaleDateString()}</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-[#0A2A43] line-clamp-2">{story.title}</h3>
+                  </div>
                 </Link>
               ))}
             </div>
@@ -682,9 +798,9 @@ export default function Intelligence() {
             <div className="lg:col-span-5 space-y-1">
               <div className="flex items-center gap-2 text-blue-300 text-xs font-semibold">
                 <Mail className="w-4 h-4" />
-                Daily & Weekly Intelligence Digest
+                Daily &amp; Weekly Intelligence Digest
               </div>
-              <h3 className="text-xl font-bold">Get verified AI & tech briefs in your inbox</h3>
+              <h3 className="text-xl font-bold">Get verified AI &amp; tech briefs in your inbox</h3>
               <p className="text-xs text-slate-300">
                 Explicit consent required. Unsubscribe in one click anytime.
               </p>

@@ -60,10 +60,46 @@ function extractLink(block, isAtom = false) {
 }
 
 function extractImageUrl(block) {
-  const mediaMatch = block.match(/<(?:media:content|media:thumbnail|enclosure)[^>]+url=["']([^"']+\.(?:jpg|jpeg|png|webp|avif)[^"']*)["']/i)
-  if (mediaMatch) return mediaMatch[1]
+  const mediaMatch = block.match(/<(?:media:content|media:thumbnail|enclosure)[^>]+(?:url|href)=["'](https?:\/\/[^"']+)["']/i)
+  if (mediaMatch && !/\.(mp3|mp4|wav|ogg|m4a)(\?|$)/i.test(mediaMatch[1])) {
+    return decodeEntities(mediaMatch[1])
+  }
   const imgMatch = block.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i)
-  if (imgMatch) return imgMatch[1]
+  if (imgMatch) return decodeEntities(imgMatch[1])
+  return null
+}
+
+export async function fetchOgImage(articleUrl) {
+  if (!articleUrl || !articleUrl.startsWith('http')) return null
+  if (articleUrl.includes('arxiv.org/')) return null
+  try {
+    const res = await fetch(articleUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; AlgoForceIntelligenceBot/1.0; +https://www.algoforceaii.com/intelligence)',
+        Accept: 'text/html,application/xhtml+xml',
+      },
+      signal: AbortSignal.timeout(4500),
+    })
+    if (!res.ok) return null
+    const html = (await res.text()).slice(0, 65000)
+    const patterns = [
+      /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
+      /<meta[^>]+name=["']twitter:image(?::src)?["'][^>]+content=["']([^"']+)["']/i,
+      /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image(?::src)?["']/i,
+    ]
+    for (const rx of patterns) {
+      const m = html.match(rx)
+      if (m && m[1]) {
+        const raw = decodeEntities(m[1].trim())
+        if (raw.startsWith('//')) return `https:${raw}`
+        if (raw.startsWith('/')) return new URL(raw, articleUrl).toString()
+        if (raw.startsWith('http')) return raw
+      }
+    }
+  } catch (_) {
+    // Ignore timeout/blocked pages gracefully
+  }
   return null
 }
 
@@ -308,6 +344,7 @@ export async function runNewsIngestion({ supabase, triggerType = 'manual', maxSo
           const status = qualityScore >= 65 ? 'published' : 'pending_review'
           if (status === 'pending_review') articlesFlagged += 1
 
+          const resolvedImageUrl = item.imageUrl || (await fetchOgImage(item.link))
           const slug = makeSlug(item.title, crypto.createHash('md5').update(item.link).digest('hex').slice(0, 6))
           const wordCount = `${item.excerpt} ${brief.ai_summary}`.split(/\s+/).length
           const readTime = Math.max(1, Math.min(8, Math.ceil(wordCount / 160)))
@@ -329,7 +366,7 @@ export async function runNewsIngestion({ supabase, triggerType = 'manual', maxSo
               why_it_matters: brief.why_it_matters,
               key_takeaways: brief.key_takeaways,
               tags: brief.tags,
-              image_url: item.imageUrl,
+              image_url: resolvedImageUrl,
               read_time_minutes: readTime,
               quality_score: qualityScore,
               trending_score: computeTrendingScore(item.publishedAt, source.trust_tier, 1),
