@@ -77,6 +77,7 @@ export default function Intelligence() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [leadRotationSeed, setLeadRotationSeed] = useState(() => Math.floor(Math.random() * 6))
   const [error, setError] = useState('')
 
   // Newsletter state
@@ -159,7 +160,7 @@ export default function Intelligence() {
         const ids = new Set((data.savedArticles || []).map((s) => s.article_id))
         setSavedIds(ids)
       })
-      .catch(() => {})
+      .catch(() => { })
   }, [isAuthenticated, session?.access_token, headers])
 
   useEffect(() => {
@@ -173,7 +174,7 @@ export default function Intelligence() {
       dateRange,
       sort: sortBy,
       q: searchQuery.trim(),
-      limit: '27',
+      limit: '45',
     })
 
     const loadFeed = async () => {
@@ -213,7 +214,7 @@ export default function Intelligence() {
           ? query.order('trending_score', { ascending: false }).order('published_at', { ascending: false })
           : query.order('published_at', { ascending: false })
 
-        const { data, error: sbErr } = await query.limit(27)
+        const { data, error: sbErr } = await query.limit(45)
         if (!active) return
         if (sbErr) setError(sbErr.message)
         else setArticles(data || [])
@@ -231,17 +232,18 @@ export default function Intelligence() {
     }
   }, [selectedCategory, selectedSource, dateRange, sortBy, searchQuery, refreshKey])
 
-  // Auto-sync live RSS/Atom feeds on page load/refresh (backend enforces 5-min cooldown)
+  // Auto-sync live RSS/Atom feeds via Supabase Edge Function on page load/refresh
   useEffect(() => {
     let active = true
-    fetch(`${API_BASE_URL}/api/intelligence/refresh`, { method: 'POST' })
+    const edgeUrl = `${import.meta.env.VITE_SUPABASE_URL || 'https://uszfrhgcpmupazqhihak.supabase.co'}/functions/v1/ingest-news`
+    fetch(edgeUrl, { method: 'POST' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (active && data?.refreshed && data?.articlesCreated > 0) {
           setRefreshKey((k) => k + 1)
         }
       })
-      .catch(() => {})
+      .catch(() => { })
     return () => {
       active = false
     }
@@ -249,8 +251,10 @@ export default function Intelligence() {
 
   const handleManualRefresh = async () => {
     setRefreshing(true)
+    setLeadRotationSeed((s) => s + 1)
+    const edgeUrl = `${import.meta.env.VITE_SUPABASE_URL || 'https://uszfrhgcpmupazqhihak.supabase.co'}/functions/v1/ingest-news`
     try {
-      await fetch(`${API_BASE_URL}/api/intelligence/refresh`, { method: 'POST' }).catch(() => {})
+      await fetch(edgeUrl, { method: 'POST' }).catch(() => { })
     } finally {
       setRefreshKey((k) => k + 1)
       setRefreshing(false)
@@ -301,12 +305,12 @@ export default function Intelligence() {
     }
   }
 
-  // Prefer a lead story that has an image when available
+  // Rotate lead spotlight among top fresh stories with images on each page refresh
+  const topWithImages = articles.filter((a) => a.image_url).slice(0, 6)
   const leadStory =
-    articles.find((a) => a.is_featured && a.image_url) ||
-    articles.find((a) => a.image_url) ||
-    articles[0] ||
-    null
+    topWithImages.length > 0
+      ? topWithImages[leadRotationSeed % topWithImages.length]
+      : articles[0] || null
   const nonLead = leadStory ? articles.filter((a) => a.id !== leadStory.id) : articles
   const topWire = nonLead.slice(0, 4)
   const gridArticles = nonLead.slice(4)
@@ -353,33 +357,30 @@ export default function Intelligence() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setActiveView('feed')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${
-                  activeView === 'feed'
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${activeView === 'feed'
                     ? 'bg-[#0A2A43] text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
+                  }`}
               >
                 <Newspaper className="w-3.5 h-3.5" />
                 Front Page
               </button>
               <button
                 onClick={() => setActiveView('signal')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${
-                  activeView === 'signal'
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${activeView === 'signal'
                     ? 'bg-[#0A2A43] text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
+                  }`}
               >
                 <Activity className="w-3.5 h-3.5" />
                 Signal
               </button>
               <button
                 onClick={() => setActiveView('briefing')}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${
-                  activeView === 'briefing'
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition ${activeView === 'briefing'
                     ? 'bg-[#0A2A43] text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
+                  }`}
               >
                 <Flame className="w-3.5 h-3.5" />
                 Daily Briefing
@@ -424,11 +425,10 @@ export default function Intelligence() {
           <div className="flex items-center gap-1.5 overflow-x-auto pt-3 border-t border-slate-100 pb-1">
             <button
               onClick={() => setSelectedCategory('all')}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
-                selectedCategory === 'all'
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${selectedCategory === 'all'
                   ? 'bg-[#0A2A43] text-white'
                   : 'text-slate-600 hover:bg-slate-100'
-              }`}
+                }`}
             >
               Top Stories
             </button>
@@ -436,11 +436,10 @@ export default function Intelligence() {
               <button
                 key={cat.slug}
                 onClick={() => setSelectedCategory(cat.slug)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
-                  selectedCategory === cat.slug
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${selectedCategory === cat.slug
                     ? 'bg-[#2563EB] text-white'
                     : 'text-slate-600 hover:bg-slate-100'
-                }`}
+                  }`}
               >
                 {cat.name}
               </button>
