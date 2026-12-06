@@ -264,22 +264,6 @@ const Navigation = () => {
               Intelligence
             </Link>
 
-            <Link to="/opportunities" className={navLinkClass(location.pathname === "/opportunities")}>
-              Opportunities
-            </Link>
-
-            <Link to="/knowledge" className={navLinkClass(location.pathname === "/knowledge")}>
-              Knowledge
-            </Link>
-
-            <Link to="/community" className={navLinkClass(location.pathname === "/community")}>
-              Community
-            </Link>
-
-            <Link to="/build-studio" className={navLinkClass(location.pathname === "/build-studio")}>
-              Build Studio
-            </Link>
-
             <Link to="/labs" className={navLinkClass(location.pathname === "/labs")}>
               Labs
             </Link>
