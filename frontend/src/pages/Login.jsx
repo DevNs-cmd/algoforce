@@ -29,10 +29,13 @@ export default function Login() {
   const location = useLocation()
 
   const params = new URLSearchParams(location.search)
-  const initialPortal = PORTAL_META[params.get('portal')] ? params.get('portal') : 'client'
+  const urlPortal = params.get('portal')
+  const hasExplicitUrlPortal = Boolean(PORTAL_META[urlPortal])
+  const initialPortal = hasExplicitUrlPortal ? urlPortal : 'client'
   const nextParam = params.get('next')
 
   const [portal, setPortal] = useState(initialPortal)
+  const [portalExplicit, setPortalExplicit] = useState(hasExplicitUrlPortal)
   const [tab, setTab] = useState('login') // 'login' | 'signup' | 'forgot'
   const [mode, setMode] = useState('password') // 'password' | 'magic'
   const [loading, setLoading] = useState(false)
@@ -53,7 +56,10 @@ export default function Login() {
 
   useEffect(() => {
     const p = new URLSearchParams(location.search).get('portal')
-    if (p && PORTAL_META[p]) setPortal(p)
+    if (p && PORTAL_META[p]) {
+      setPortal(p)
+      setPortalExplicit(true)
+    }
   }, [location.search])
 
   // Redirect once authenticated AND server-approved roles have loaded
@@ -70,25 +76,28 @@ export default function Login() {
       return
     }
 
-    if (portal === 'admin') {
-      if (isAdminRole) {
-        navigate('/admin', { replace: true })
-      } else {
-        setError('Your account does not have approved Administrator access. Contact AlgoForce Admin or switch portal.')
+    if (portalExplicit) {
+      if (portal === 'admin') {
+        if (isAdminRole) {
+          navigate('/admin', { replace: true })
+        } else {
+          setError('Your account does not have approved Administrator access. Contact AlgoForce Admin or switch portal.')
+        }
+        return
       }
+      if (portal === 'staff') {
+        if (isStaffRole) {
+          navigate('/workspace', { replace: true })
+        } else {
+          setError('Your account does not have approved Employee/Intern access yet. Ask an Admin to approve your role or invite you.')
+        }
+        return
+      }
+      navigate('/client', { replace: true })
       return
     }
 
-    if (portal === 'staff') {
-      if (isStaffRole) {
-        navigate('/workspace', { replace: true })
-      } else {
-        setError('Your account does not have approved Employee/Intern access yet. Ask an Admin to approve your role or invite you.')
-      }
-      return
-    }
-
-    // Default portal ('client' or navbar Login): route automatically by highest approved role
+    // Default /login with no explicit portal selected: route automatically by highest approved role
     if (isAdminRole) {
       navigate('/admin', { replace: true })
     } else if (isStaffRole) {
@@ -96,7 +105,7 @@ export default function Login() {
     } else {
       navigate('/client', { replace: true })
     }
-  }, [isAuthenticated, rolesReady, approvedRoles, portal, nextParam, navigate])
+  }, [isAuthenticated, rolesReady, approvedRoles, portal, portalExplicit, nextParam, navigate])
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -220,7 +229,7 @@ export default function Login() {
             <button
               key={item.id}
               type="button"
-              onClick={() => { setPortal(item.id); setError(''); setSuccess('') }}
+              onClick={() => { setPortal(item.id); setPortalExplicit(true); setError(''); setSuccess('') }}
               className={`py-2 px-2 rounded-xl text-[11px] font-semibold transition-all ${
                 portal === item.id
                   ? 'bg-[#0A2A43] text-white shadow-sm'

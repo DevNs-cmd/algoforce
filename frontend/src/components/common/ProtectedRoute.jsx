@@ -7,10 +7,10 @@ import { useAuth } from '../../contexts/AuthContext'
  * Checks real Supabase session + server-approved roles from public.user_roles.
  */
 export default function ProtectedRoute({ children, allowedRoles = null, loginPortal = 'client' }) {
-  const { isAuthenticated, loading, approvedRoles, logout } = useAuth()
+  const { isAuthenticated, loading, rolesReady, approvedRoles, logout } = useAuth()
   const location = useLocation()
 
-  if (loading) {
+  if (loading || (isAuthenticated && !rolesReady)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f8fafc] text-[#0A2A43]">
         <div className="flex flex-col items-center gap-3">

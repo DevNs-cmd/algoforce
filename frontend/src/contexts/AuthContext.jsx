@@ -96,6 +96,7 @@ export const AuthProvider = ({ children }) => {
         if (session?.user) {
           // Only re-bootstrap on meaningful events, not every token refresh
           if (_event === 'SIGNED_IN' || _event === 'USER_UPDATED') {
+            setRolesReady(false)
             lastLoadedUserRef.current = null // force reload
             bootstrapCompany(session.user)
           } else if (_event === 'TOKEN_REFRESHED' && !company) {
@@ -105,6 +106,7 @@ export const AuthProvider = ({ children }) => {
         } else if (_event === 'SIGNED_OUT') {
           setCompany(null)
           setApprovedRoles(['customer'])
+          setRolesReady(false)
           setLoading(false)
           lastLoadedUserRef.current = null
         }
@@ -168,6 +170,7 @@ export const AuthProvider = ({ children }) => {
     setSession(null)
     setCompany(null)
     setApprovedRoles(['customer'])
+    setRolesReady(false)
     lastLoadedUserRef.current = null
   }, [])
 
