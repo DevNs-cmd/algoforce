@@ -35,6 +35,9 @@ const AiPolicy = lazy(ROUTE_IMPORTS['/ai-policy'])
 const DataProtectionRights = lazy(() => import('./pages/DataProtectionRights'))
 const CertificateVerify = lazy(() => import('./pages/CertificateVerify'))
 const OperationsDashboard = lazy(() => import('./pages/OperationsDashboard'))
+const Intelligence = lazy(() => import('./pages/Intelligence'))
+const IntelligenceArticle = lazy(() => import('./pages/IntelligenceArticle'))
+const UserIntelligenceDashboard = lazy(() => import('./pages/UserIntelligenceDashboard'))
 const AIBuilder = lazy(() => import('./pages/AIBuilder'))
 const Academy = lazy(ROUTE_IMPORTS['/academy'])
 const Dashboard = lazy(() => import('./pages/Dashboard'))
@@ -222,6 +225,10 @@ const AppShell = () => {
             <Route path="/ai-policy" element={<AiPolicy />} />
             <Route path="/data-protection" element={<DataProtectionRights />} />
             <Route path="/verify-certificate" element={<CertificateVerify />} />
+            <Route path="/verify-certificate/:certificateId" element={<CertificateVerify />} />
+            <Route path="/intelligence" element={<Intelligence />} />
+            <Route path="/intelligence/:category/:slug" element={<IntelligenceArticle />} />
+            <Route path="/account" element={<ProtectedRoute loginPortal="client"><UserIntelligenceDashboard /></ProtectedRoute>} />
             <Route path="/ai-builder" element={<AIBuilder />} />
             <Route path="/nexus" element={<Nexus />} />
             <Route path="/academy" element={<Academy />} />
@@ -232,11 +239,11 @@ const AppShell = () => {
             <Route path="/team" element={<Team />} />
             <Route path="/what-is-algoforce" element={<WhatIsAlgoForcePage />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/workspace" element={<ProtectedRoute allowedRoles={['employee', 'intern', 'manager', 'admin']} loginPortal="staff"><OperationsDashboard /></ProtectedRoute>} />
-            <Route path="/workspace/tools/*" element={<ProtectedRoute allowedRoles={['employee', 'intern', 'manager', 'admin']} loginPortal="staff"><Workspace /></ProtectedRoute>} />
-            <Route path="/workspace/*" element={<ProtectedRoute allowedRoles={['employee', 'intern', 'manager', 'admin']} loginPortal="staff"><OperationsDashboard /></ProtectedRoute>} />
+            <Route path="/workspace" element={<ProtectedRoute allowedRoles={['employee', 'intern', 'team_lead', 'manager', 'hr_ops', 'admin']} loginPortal="staff"><OperationsDashboard /></ProtectedRoute>} />
+            <Route path="/workspace/tools/*" element={<ProtectedRoute allowedRoles={['employee', 'intern', 'team_lead', 'manager', 'hr_ops', 'admin']} loginPortal="staff"><Workspace /></ProtectedRoute>} />
+            <Route path="/workspace/*" element={<ProtectedRoute allowedRoles={['employee', 'intern', 'team_lead', 'manager', 'hr_ops', 'admin']} loginPortal="staff"><OperationsDashboard /></ProtectedRoute>} />
             <Route path="/client/*" element={<ProtectedRoute loginPortal="client"><ClientPortal /></ProtectedRoute>} />
-            <Route path="/labs-portal/*" element={<ProtectedRoute allowedRoles={['intern', 'employee', 'manager', 'admin']} loginPortal="staff"><LabsPortal /></ProtectedRoute>} />
+            <Route path="/labs-portal/*" element={<ProtectedRoute allowedRoles={['intern', 'employee', 'team_lead', 'manager', 'hr_ops', 'admin']} loginPortal="staff"><LabsPortal /></ProtectedRoute>} />
             <Route path="/admin/*" element={<ProtectedRoute allowedRoles={['admin']} loginPortal="admin"><AdminPortal /></ProtectedRoute>} />
 
             {/* SEO Landing Pages */}

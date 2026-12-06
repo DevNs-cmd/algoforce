@@ -260,6 +260,10 @@ const Navigation = () => {
               Products
             </Link>
 
+            <Link to="/intelligence" className={navLinkClass(location.pathname.startsWith("/intelligence"))}>
+              Intelligence
+            </Link>
+
             <Link to="/labs" className={navLinkClass(location.pathname === "/labs")}>
               Labs
             </Link>
@@ -349,6 +353,12 @@ const Navigation = () => {
                 </Link>
                 <Link to="/products" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
                   Products & Platforms
+                </Link>
+                <Link to="/intelligence" className="px-3 py-2 text-sm font-semibold text-[#2563EB] rounded-lg hover:bg-blue-50">
+                  AlgoForce Intelligence
+                </Link>
+                <Link to="/account" className="px-3 py-2 text-sm text-slate-700 rounded-lg hover:bg-slate-50 pl-6">
+                  • My Intelligence Hub
                 </Link>
                 <Link to="/labs" className="px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-50">
                   AlgoForce Labs

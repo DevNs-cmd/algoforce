@@ -18,4 +18,20 @@ services:
         sync: false
       - key: GMAIL_APP_PASS
         sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CRON_SECRET
+        sync: false
     healthCheckPath: /api/health
+
+  # Automated Hourly News Ingestion Cron (set CRON_SECRET & BACKEND_URL in Render)
+  - type: cron
+    name: algoforce-intelligence-ingest
+    runtime: node
+    schedule: "0 * * * *"
+    buildCommand: "echo ready"
+    startCommand: "curl -sS -X POST https://algoforce-backend.onrender.com/api/intelligence/cron/ingest -H \"x-cron-secret: $CRON_SECRET\""

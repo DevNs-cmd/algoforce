@@ -1,9 +1,11 @@
 import express from 'express'
+import crypto from 'crypto'
 import rateLimit from 'express-rate-limit'
 import { body, validationResult } from 'express-validator'
 import { v4 as uuidv4 } from 'uuid'
 import { getSupabase } from '../config/database.js'
 import { requireAuth, requireRole, optionalAuth } from '../middleware/authMiddleware.js'
+import { generateStructuredCompletion, isAiConfigured } from '../services/aiProviderService.js'
 
 const router = express.Router()
 
@@ -278,6 +280,12 @@ router.post(
 
     const { targetUserId, recipientName, documentType, documentTitle, storagePath = null } = req.body
     const verificationCode = `AF-${new Date().getFullYear()}-${uuidv4().slice(0, 8).toUpperCase()}`
+    const issueDate = new Date().toISOString().slice(0, 10)
+    const fileIntegrityHash = crypto
+      .createHash('sha256')
+      .update(`${verificationCode}|${targetUserId}|${recipientName}|${documentType}|${documentTitle}|${issueDate}`)
+      .digest('hex')
+    const qrPayload = `https://www.algoforceaii.com/verify-certificate/${verificationCode}`
 
     const { data, error } = await supabase
       .from('document_verifications')
@@ -288,9 +296,11 @@ router.post(
         document_type: documentType,
         document_title: documentTitle,
         storage_path: storagePath,
+        file_integrity_hash: fileIntegrityHash,
+        qr_payload: qrPayload,
         issued_by: req.userId,
         approved_by: req.userId,
-        issue_date: new Date().toISOString().slice(0, 10),
+        issue_date: issueDate,
         status: 'issued',
       })
       .select('*')
@@ -329,7 +339,7 @@ router.get('/verify-certificate/:code', opsLimiter, async (req, res) => {
 
   const { data, error } = await supabase
     .from('document_verifications')
-    .select('verification_code, recipient_name, document_type, document_title, issue_date, status')
+    .select('verification_code, recipient_name, document_type, document_title, issue_date, status, file_integrity_hash, revoked_at, revoked_reason, qr_payload')
     .ilike('verification_code', code)
     .in('status', ['issued', 'revoked'])
     .maybeSingle()
@@ -339,6 +349,199 @@ router.get('/verify-certificate/:code', opsLimiter, async (req, res) => {
   }
 
   return res.json({ success: true, certificate: data })
+})
+
+/**
+ * POST /api/operations/admin/revoke-document/:id
+ * Revoke an issued document/certificate with audit log.
+ */
+router.post('/admin/revoke-document/:id', opsLimiter, requireAuth, requireRole('admin'), async (req, res) => {
+  const supabase = getSupabase() || req.supabase
+  const reason = String(req.body?.reason || 'Revoked by administrator').trim()
+  const { data, error } = await supabase
+    .from('document_verifications')
+    .update({
+      status: 'revoked',
+      revoked_at: new Date().toISOString(),
+      revoked_reason: reason,
+    })
+    .eq('id', req.params.id)
+    .select('*')
+    .single()
+
+  if (error) return res.status(400).json({ success: false, message: error.message })
+
+  await supabase.from('audit_logs').insert({
+    actor_id: req.userId,
+    action: 'REVOKE_DOCUMENT',
+    resource_type: 'document_verifications',
+    resource_id: data.id,
+    metadata: { reason },
+  })
+
+  return res.json({ success: true, document: data })
+})
+
+/**
+ * POST /api/operations/admin/invitations
+ * Create invitation-gated workforce onboarding token.
+ */
+router.post(
+  '/admin/invitations',
+  opsLimiter,
+  requireAuth,
+  requireRole('admin', 'hr_ops'),
+  [
+    body('email').isEmail(),
+    body('role').isIn(['intern', 'employee', 'team_lead', 'manager', 'hr_ops', 'admin']),
+  ],
+  async (req, res) => {
+    const errors = validationResult(req)
+    if (!errors.isEmpty()) return res.status(400).json({ success: false, errors: errors.array() })
+
+    const supabase = getSupabase() || req.supabase
+    const inviteCode = `AF-INV-${crypto.randomBytes(4).toString('hex').toUpperCase()}`
+    const { data, error } = await supabase
+      .from('employee_invitations')
+      .insert({
+        email: String(req.body.email).trim().toLowerCase(),
+        full_name: req.body.fullName ? String(req.body.fullName).trim() : null,
+        role: req.body.role,
+        department_slug: req.body.departmentSlug || 'engineering-ai',
+        invite_code: inviteCode,
+        invited_by: req.userId,
+      })
+      .select('*')
+      .single()
+
+    if (error) return res.status(400).json({ success: false, message: error.message })
+    return res.status(201).json({ success: true, invitation: data })
+  }
+)
+
+/**
+ * POST /api/operations/accept-invitation
+ * Redeem an invitation code matching the signed-in user's email.
+ */
+router.post('/accept-invitation', opsLimiter, requireAuth, async (req, res) => {
+  const inviteCode = String(req.body?.inviteCode || '').trim().toUpperCase()
+  if (!inviteCode) return res.status(400).json({ success: false, message: 'Invitation code is required.' })
+
+  const supabase = getSupabase()
+  if (!supabase) return res.status(503).json({ success: false, message: 'Service role not configured for invitation redemption.' })
+
+  const { data: invite, error } = await supabase
+    .from('employee_invitations')
+    .select('*')
+    .eq('invite_code', inviteCode)
+    .eq('status', 'pending')
+    .maybeSingle()
+
+  if (error || !invite) return res.status(404).json({ success: false, message: 'Invalid or already used invitation code.' })
+  if (new Date(invite.expires_at).getTime() < Date.now()) {
+    return res.status(400).json({ success: false, message: 'Invitation code has expired.' })
+  }
+  if (invite.email.toLowerCase() !== String(req.user.email || '').toLowerCase()) {
+    return res.status(403).json({ success: false, message: 'This invitation belongs to a different email address.' })
+  }
+
+  await supabase.from('user_roles').upsert(
+    {
+      user_id: req.userId,
+      role: invite.role,
+      approval_status: 'approved',
+      assigned_by: invite.invited_by,
+      assigned_at: new Date().toISOString(),
+    },
+    { onConflict: 'user_id,role' }
+  )
+
+  await supabase
+    .from('employee_invitations')
+    .update({ status: 'accepted', accepted_by: req.userId })
+    .eq('id', invite.id)
+
+  return res.json({ success: true, role: invite.role, department: invite.department_slug })
+})
+
+/**
+ * POST /api/operations/workmate
+ * Role-scoped WorkMate AI assistant for approved Workforce members.
+ * Never exposes keys/secrets or performs unconfirmed sensitive mutations.
+ */
+router.post('/workmate', opsLimiter, requireAuth, async (req, res) => {
+  const staffRoles = ['intern', 'employee', 'team_lead', 'manager', 'hr_ops', 'admin']
+  const userRoles = (req.approvedRoles || []).filter((r) => staffRoles.includes(r))
+  if (userRoles.length === 0) {
+    return res.status(403).json({ success: false, message: 'WorkMate is restricted to approved AlgoForce Workforce members.' })
+  }
+
+  const prompt = String(req.body?.message || '').trim()
+  if (!prompt || prompt.length < 2) {
+    return res.status(400).json({ success: false, message: 'Please enter a message for WorkMate.' })
+  }
+
+  const supabase = getSupabase() || req.supabase
+  const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
+
+  const [{ data: tasks }, { data: attendance }, { data: holidays }, { data: announcements }] = await Promise.all([
+    supabase
+      .from('workforce_tasks')
+      .select('title, workflow_status, priority, due_date, project_title')
+      .eq('assignee_id', req.userId)
+      .order('updated_at', { ascending: false })
+      .limit(6),
+    supabase
+      .from('attendance')
+      .select('work_date, check_in_at, check_out_at, status')
+      .eq('user_id', req.userId)
+      .eq('work_date', todayIst)
+      .maybeSingle(),
+    supabase
+      .from('holidays')
+      .select('holiday_date, name, holiday_type')
+      .gte('holiday_date', todayIst)
+      .order('holiday_date', { ascending: true })
+      .limit(3),
+    supabase
+      .from('announcements')
+      .select('title, priority, created_at')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false })
+      .limit(3),
+  ])
+
+  const groundedContext = [
+    `Member Email: ${req.user?.email || 'unknown'}`,
+    `Approved Roles: ${userRoles.join(', ')}`,
+    `Today (Asia/Kolkata): ${todayIst}`,
+    `Today Attendance: ${attendance ? JSON.stringify(attendance) : 'Not checked in yet'}`,
+    `My Recent Tasks: ${(tasks || []).map((t) => `${t.title} [${t.workflow_status}, ${t.priority}]`).join('; ') || 'None assigned'}`,
+    `Upcoming Holidays: ${(holidays || []).map((h) => `${h.holiday_date}: ${h.name}`).join('; ') || 'None listed'}`,
+    `Recent Announcements: ${(announcements || []).map((a) => a.title).join('; ') || 'None'}`,
+  ].join('\n')
+
+  if (!isAiConfigured()) {
+    return res.json({
+      success: true,
+      reply: `WorkMate (offline summary mode — AI key not configured on server):\n• Roles: ${userRoles.join(', ')}\n• Attendance today (${todayIst}): ${attendance?.check_in_at ? 'Checked in' : 'Not checked in'}\n• Active tasks: ${(tasks || []).length}`,
+      provider: 'fallback',
+    })
+  }
+
+  const { text, provider } = await generateStructuredCompletion({
+    systemPrompt:
+      'You are WorkMate, AlgoForce Workforce OS internal assistant. Help the member with tasks, attendance summaries, daily standup drafting, and policy questions using ONLY the provided workspace context. Never reveal API keys, env vars, or other employees private data. Never claim to have executed a database mutation or approval—state clearly that sensitive actions require explicit user confirmation in the UI.',
+    userPrompt: `Workspace Context:\n${groundedContext}\n\nMember Request: ${prompt}`,
+    temperature: 0.2,
+    maxTokens: 420,
+  })
+
+  return res.json({
+    success: true,
+    reply: text || 'WorkMate could not generate a response right now.',
+    provider,
+  })
 })
 
 export default router

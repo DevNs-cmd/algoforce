@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { ShieldCheck, Search, CheckCircle2, AlertCircle } from 'lucide-react'
 import SeoHead from '../components/common/SeoHead'
 import { supabase } from '../services/supabase'
@@ -10,7 +10,8 @@ const API_BASE = import.meta.env.DEV
 
 export default function CertificateVerify() {
   const location = useLocation()
-  const initialCode = new URLSearchParams(location.search).get('code') || ''
+  const { certificateId } = useParams()
+  const initialCode = certificateId || new URLSearchParams(location.search).get('code') || ''
 
   const [code, setCode] = useState(initialCode)
   const [loading, setLoading] = useState(false)
@@ -140,6 +141,18 @@ export default function CertificateVerify() {
                   <dt className="text-slate-500 font-mono uppercase text-[10px]">Issue Date</dt>
                   <dd className="font-mono text-slate-700">{result.issue_date}</dd>
                 </div>
+                {result.file_integrity_hash && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-slate-500 font-mono uppercase text-[10px]">SHA-256 Integrity Digest</dt>
+                    <dd className="font-mono text-[11px] text-slate-600 break-all">{result.file_integrity_hash}</dd>
+                  </div>
+                )}
+                {result.status === 'revoked' && result.revoked_reason && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-rose-600 font-mono uppercase text-[10px]">Revocation Notice</dt>
+                    <dd className="text-xs text-rose-700 font-medium">{result.revoked_reason}</dd>
+                  </div>
+                )}
               </dl>
             </div>
           )}

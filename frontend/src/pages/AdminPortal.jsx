@@ -12,6 +12,9 @@ import {
   LogOut,
   CheckCircle2,
   XCircle,
+  Newspaper,
+  UserPlus,
+  RefreshCw,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../services/supabase'
@@ -28,6 +31,8 @@ const ADMIN_TABS = [
   { id: 'documents', label: 'Issue Documents', icon: Award },
   { id: 'support', label: 'Tickets & Enquiries', icon: MessageSquare },
   { id: 'announcements', label: 'Announcements', icon: Megaphone },
+  { id: 'invitations', label: 'Invitations & Tasks', icon: UserPlus },
+  { id: 'intelligence', label: 'Intelligence CMS', icon: Newspaper },
 ]
 
 export default function AdminPortal() {
@@ -45,6 +50,12 @@ export default function AdminPortal() {
   const [tickets, setTickets] = useState([])
   const [enquiries, setEnquiries] = useState([])
   const [announcements, setAnnouncements] = useState([])
+  const [invitations, setInvitations] = useState([])
+  const [inviteForm, setInviteForm] = useState({ email: '', fullName: '', role: 'employee', departmentSlug: 'engineering-ai' })
+  const [newsSources, setNewsSources] = useState([])
+  const [newsRuns, setNewsRuns] = useState([])
+  const [pendingArticles, setPendingArticles] = useState([])
+  const [ingesting, setIngesting] = useState(false)
 
   // Forms
   const [roleAssign, setRoleAssign] = useState({ targetUserId: '', role: 'employee', approvalStatus: 'approved' })
@@ -54,7 +65,7 @@ export default function AdminPortal() {
   const loadAll = useCallback(async () => {
     setLoading(true)
     try {
-      const [pRes, rRes, aRes, lRes, wRes, dRes, tRes, eRes, annRes] = await Promise.all([
+      const [pRes, rRes, aRes, lRes, wRes, dRes, tRes, eRes, annRes, invRes] = await Promise.all([
         supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(100),
         supabase.from('user_roles').select('*').order('assigned_at', { ascending: false }).limit(200),
         supabase.from('attendance').select('*').order('work_date', { ascending: false }).limit(100),
@@ -64,6 +75,7 @@ export default function AdminPortal() {
         supabase.from('support_tickets').select('*').order('created_at', { ascending: false }).limit(100),
         supabase.from('service_enquiries').select('*').order('created_at', { ascending: false }).limit(100),
         supabase.from('announcements').select('*').order('created_at', { ascending: false }).limit(50),
+        supabase.from('employee_invitations').select('*').order('created_at', { ascending: false }).limit(50),
       ])
       setProfiles(pRes.data || [])
       setRoles(rRes.data || [])
@@ -74,6 +86,20 @@ export default function AdminPortal() {
       setTickets(tRes.data || [])
       setEnquiries(eRes.data || [])
       setAnnouncements(annRes.data || [])
+      setInvitations(invRes.data || [])
+
+      if (session?.access_token) {
+        fetch(`${API_BASE}/intelligence/admin/overview`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        })
+          .then((r) => r.json())
+          .then((intel) => {
+            setNewsSources(intel.sources || [])
+            setNewsRuns(intel.runs || [])
+            setPendingArticles(intel.pendingReview || [])
+          })
+          .catch(() => {})
+      }
     } finally {
       setLoading(false)
     }
@@ -440,6 +466,25 @@ export default function AdminPortal() {
                         <span className="font-bold text-[#0A2A43]">{d.recipient_name}</span> — {d.document_type} ({d.document_title})
                       </div>
                       <span className="font-mono text-[#2563EB]">{d.verification_code}</span>
+                      {d.status === 'issued' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await fetch(`${API_BASE}/operations/admin/revoke-document/${d.id}`, {
+                              method: 'POST',
+                              headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${session?.access_token || ''}`,
+                              },
+                              body: JSON.stringify({ reason: 'Revoked via Admin Console' }),
+                            })
+                            loadAll()
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold hover:bg-rose-100"
+                        >
+                          Revoke
+                        </button>
+                      )}
                     </div>
                   ))}
                   {documents.length === 0 && <p className="text-xs text-slate-500">No documents issued yet.</p>}
@@ -472,6 +517,225 @@ export default function AdminPortal() {
                     </div>
                   ))}
                   {enquiries.length === 0 && <p className="text-xs text-slate-500">No service enquiries yet.</p>}
+                </div>
+              </div>
+            )}
+
+            {tab === 'invitations' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    setNotice({ type: '', text: '' })
+                    const res = await fetch(`${API_BASE}/operations/admin/invitations`, {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${session?.access_token || ''}`,
+                      },
+                      body: JSON.stringify(inviteForm),
+                    })
+                    const data = await res.json()
+                    if (res.ok) {
+                      setNotice({ type: 'success', text: `Invitation created: ${data.invitation?.invite_code}` })
+                      setInviteForm({ email: '', fullName: '', role: 'employee', departmentSlug: 'engineering-ai' })
+                      loadAll()
+                    } else {
+                      setNotice({ type: 'error', text: data.message || 'Failed to create invitation.' })
+                    }
+                  }}
+                  className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 space-y-3"
+                >
+                  <h2 className="text-base font-bold text-[#0A2A43]">Invite Employee / Intern</h2>
+                  <input
+                    type="email"
+                    required
+                    placeholder="Work or personal email"
+                    value={inviteForm.email}
+                    onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Full name (optional)"
+                    value={inviteForm.fullName}
+                    onChange={(e) => setInviteForm({ ...inviteForm, fullName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                  />
+                  <select
+                    value={inviteForm.role}
+                    onChange={(e) => setInviteForm({ ...inviteForm, role: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                  >
+                    {['intern', 'employee', 'team_lead', 'manager', 'hr_ops', 'admin'].map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                  <button type="submit" className="w-full py-2.5 rounded-xl bg-[#0A2A43] text-white text-xs font-semibold">
+                    Generate Workforce Invitation
+                  </button>
+                </form>
+
+                <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 space-y-2.5">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Recent Invitations</h2>
+                  {invitations.length === 0 ? (
+                    <p className="text-xs text-slate-500">No invitations issued yet.</p>
+                  ) : (
+                    invitations.map((inv) => (
+                      <div key={inv.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div>
+                          <span className="font-bold text-[#0A2A43]">{inv.email}</span> · <span className="capitalize">{inv.role}</span>
+                        </div>
+                        <span className="font-mono text-[#2563EB]">{inv.invite_code} ({inv.status})</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            {tab === 'intelligence' && (
+              <div className="space-y-6">
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-[#0A2A43]">AlgoForce Intelligence — Automated News CMS</h2>
+                    <p className="text-xs text-slate-500">
+                      Manage official RSS/Atom/arXiv sources, review flagged drafts, and run on-demand feed ingestion.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={ingesting}
+                    onClick={async () => {
+                      setIngesting(true)
+                      setNotice({ type: '', text: '' })
+                      try {
+                        const res = await fetch(`${API_BASE}/intelligence/cron/ingest`, {
+                          method: 'POST',
+                          headers: { Authorization: `Bearer ${session?.access_token || ''}` },
+                        })
+                        const data = await res.json()
+                        if (res.ok) {
+                          setNotice({
+                            type: 'success',
+                            text: `Ingestion complete: ${data.result?.articlesCreated || 0} created, ${data.result?.articlesDeduplicated || 0} deduplicated.`,
+                          })
+                          loadAll()
+                        } else {
+                          setNotice({ type: 'error', text: data.error || 'Ingestion failed.' })
+                        }
+                      } finally {
+                        setIngesting(false)
+                      }
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0A2A43] text-white text-xs font-semibold disabled:opacity-50"
+                  >
+                    <RefreshCw size={14} className={ingesting ? 'animate-spin' : ''} />
+                    {ingesting ? 'Syncing Feeds...' : 'Run Feed Sync Now'}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                    <h3 className="text-sm font-bold text-[#0A2A43]">Configured Sources ({newsSources.length})</h3>
+                    <div className="space-y-2 max-h-96 overflow-y-auto">
+                      {newsSources.map((src) => (
+                        <div key={src.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#0A2A43] truncate">{src.name}</div>
+                            <div className="text-[11px] text-slate-500 truncate">
+                              {src.last_status || 'pending'} · {src.articles_ingested_count} articles
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await fetch(`${API_BASE}/intelligence/admin/sources/${src.id}`, {
+                                method: 'PATCH',
+                                headers: {
+                                  'Content-Type': 'application/json',
+                                  Authorization: `Bearer ${session?.access_token || ''}`,
+                                },
+                                body: JSON.stringify({ is_enabled: !src.is_enabled }),
+                              })
+                              loadAll()
+                            }}
+                            className={`px-3 py-1 rounded-lg font-semibold ${
+                              src.is_enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600'
+                            }`}
+                          >
+                            {src.is_enabled ? 'Enabled' : 'Paused'}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                    <h3 className="text-sm font-bold text-[#0A2A43]">Pending Review Queue ({pendingArticles.length})</h3>
+                    {pendingArticles.length === 0 ? (
+                      <p className="text-xs text-slate-500">No flagged articles awaiting review.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {pendingArticles.map((art) => (
+                          <div key={art.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-2">
+                            <div className="font-bold text-[#0A2A43]">{art.title}</div>
+                            <div className="flex items-center justify-between">
+                              <span className="text-slate-500">{art.primary_source_name} · Score {art.quality_score}</span>
+                              <div className="flex gap-2">
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await fetch(`${API_BASE}/intelligence/admin/articles/${art.id}`, {
+                                      method: 'PATCH',
+                                      headers: {
+                                        'Content-Type': 'application/json',
+                                        Authorization: `Bearer ${session?.access_token || ''}`,
+                                      },
+                                      body: JSON.stringify({ status: 'published' }),
+                                    })
+                                    loadAll()
+                                  }}
+                                  className="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold"
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await fetch(`${API_BASE}/intelligence/admin/articles/${art.id}`, {
+                                      method: 'PATCH',
+                                      headers: {
+                                        'Content-Type': 'application/json',
+                                        Authorization: `Bearer ${session?.access_token || ''}`,
+                                      },
+                                      body: JSON.stringify({ status: 'rejected' }),
+                                    })
+                                    loadAll()
+                                  }}
+                                  className="px-2.5 py-1 rounded bg-rose-600 text-white font-semibold"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {newsRuns.length > 0 && (
+                      <div className="pt-3 border-t border-slate-100 space-y-1.5">
+                        <h4 className="text-xs font-bold text-[#0A2A43] uppercase">Recent Ingestion Runs</h4>
+                        {newsRuns.slice(0, 4).map((run) => (
+                          <div key={run.id} className="text-[11px] text-slate-600 flex justify-between">
+                            <span>{new Date(run.started_at).toLocaleString()} ({run.trigger_type})</span>
+                            <span className="font-mono">{run.articles_created} new / {run.articles_deduplicated} dedup</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}

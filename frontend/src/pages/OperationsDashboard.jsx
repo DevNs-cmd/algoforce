@@ -12,6 +12,8 @@ import {
   CheckCircle2,
   User,
   ExternalLink,
+  Sparkles,
+  Send,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../services/supabase'
@@ -26,7 +28,9 @@ const TABS = [
   { id: 'updates', label: 'Work Updates', icon: FileText },
   { id: 'tasks', label: 'Tasks', icon: CheckSquare },
   { id: 'leave', label: 'Leave Requests', icon: Calendar },
+  { id: 'holidays', label: 'Holidays & Inside', icon: Bell },
   { id: 'documents', label: 'Document Centre', icon: Award },
+  { id: 'workmate', label: 'WorkMate AI', icon: Sparkles },
 ]
 
 export default function OperationsDashboard() {
@@ -42,6 +46,13 @@ export default function OperationsDashboard() {
   const [leaveRequests, setLeaveRequests] = useState([])
   const [documents, setDocuments] = useState([])
   const [announcements, setAnnouncements] = useState([])
+  const [holidays, setHolidays] = useState([])
+  const [workforceTasks, setWorkforceTasks] = useState([])
+  const [workmatePrompt, setWorkmatePrompt] = useState('')
+  const [workmateReply, setWorkmateReply] = useState('')
+  const [workmateLoading, setWorkmateLoading] = useState(false)
+  const [correctionReason, setCorrectionReason] = useState('')
+  const [correctionDate, setCorrectionDate] = useState('')
 
   // Form states
   const [updateForm, setUpdateForm] = useState({
@@ -62,7 +73,7 @@ export default function OperationsDashboard() {
     if (!user?.id) return
     setLoading(true)
     try {
-      const [empRes, intRes, attRes, updRes, taskRes, leaveRes, docRes, annRes] = await Promise.all([
+      const [empRes, intRes, attRes, updRes, taskRes, leaveRes, docRes, annRes, holRes, wfTaskRes] = await Promise.all([
         supabase.from('employee_profiles').select('*').eq('user_id', user.id).maybeSingle(),
         supabase.from('intern_profiles').select('*').eq('user_id', user.id).maybeSingle(),
         supabase.from('attendance').select('*').eq('user_id', user.id).order('work_date', { ascending: false }).limit(30),
@@ -71,6 +82,8 @@ export default function OperationsDashboard() {
         supabase.from('leave_requests').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20),
         supabase.from('document_verifications').select('*').eq('user_id', user.id).order('issue_date', { ascending: false }),
         supabase.from('announcements').select('*').eq('published', true).order('created_at', { ascending: false }).limit(5),
+        supabase.from('holidays').select('*').order('holiday_date', { ascending: true }).limit(20),
+        supabase.from('workforce_tasks').select('*').order('created_at', { ascending: false }).limit(30),
       ])
 
       setStaffProfile(empRes.data || intRes.data || null)
@@ -80,6 +93,8 @@ export default function OperationsDashboard() {
       setLeaveRequests(leaveRes.data || [])
       setDocuments(docRes.data || [])
       setAnnouncements(annRes.data || [])
+      setHolidays(holRes.data || [])
+      setWorkforceTasks(wfTaskRes.data || [])
     } finally {
       setLoading(false)
     }
@@ -478,6 +493,183 @@ export default function OperationsDashboard() {
                     ))
                   )}
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'holidays' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                  <h2 className="text-base font-bold text-[#0A2A43]">Holiday Calendar (Asia/Kolkata)</h2>
+                  {holidays.length === 0 ? (
+                    <p className="text-xs text-slate-500">No upcoming holidays listed.</p>
+                  ) : (
+                    holidays.map((h) => (
+                      <div key={h.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                        <div>
+                          <div className="font-bold text-[#0A2A43]">{h.name}</div>
+                          <div className="text-slate-500">{h.description}</div>
+                        </div>
+                        <span className="font-mono text-[#2563EB] font-semibold">{h.holiday_date}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+                  <h2 className="text-base font-bold text-[#0A2A43]">AlgoForce Inside Announcements</h2>
+                  {announcements.length === 0 ? (
+                    <p className="text-xs text-slate-500">No active announcements.</p>
+                  ) : (
+                    announcements.map((a) => (
+                      <div key={a.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-2">
+                        <div className="font-bold text-[#0A2A43]">{a.title}</div>
+                        <p className="text-slate-600">{a.body}</p>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await supabase.from('announcement_acknowledgements').upsert(
+                              { announcement_id: a.id, user_id: user.id },
+                              { onConflict: 'announcement_id,user_id' }
+                            )
+                            setFeedback({ type: 'success', text: `Acknowledged "${a.title}".` })
+                          }}
+                          className="px-3 py-1 rounded-lg bg-[#0A2A43] text-white text-[11px] font-semibold"
+                        >
+                          Acknowledge Read
+                        </button>
+                      </div>
+                    ))
+                  )}
+
+                  <div className="pt-3 border-t border-slate-100 space-y-2">
+                    <h3 className="text-xs font-bold text-[#0A2A43] uppercase">Request Attendance Correction</h3>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="date"
+                        value={correctionDate}
+                        onChange={(e) => setCorrectionDate(e.target.value)}
+                        className="px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Reason for missed check-in/out..."
+                        value={correctionReason}
+                        onChange={(e) => setCorrectionReason(e.target.value)}
+                        className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!correctionDate || !correctionReason.trim()) return
+                          const { error } = await supabase.from('attendance_corrections').insert({
+                            user_id: user.id,
+                            work_date: correctionDate,
+                            reason: correctionReason.trim(),
+                          })
+                          if (!error) {
+                            setCorrectionReason('')
+                            setFeedback({ type: 'success', text: 'Attendance correction submitted for manager review.' })
+                          }
+                        }}
+                        className="px-4 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold"
+                      >
+                        Submit
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'workmate' && (
+              <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+                <div>
+                  <h2 className="text-base font-bold text-[#0A2A43] flex items-center gap-2">
+                    <Sparkles size={16} className="text-[#2563EB]" />
+                    WorkMate — Workforce AI Assistant
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Role-scoped assistant for summarizing your tasks, attendance, and drafting standups. Sensitive actions always require your confirmation.
+                  </p>
+                </div>
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    if (!workmatePrompt.trim() || workmateLoading) return
+                    setWorkmateLoading(true)
+                    setWorkmateReply('')
+                    try {
+                      const res = await fetch(`${API_BASE}/operations/workmate`, {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                          Authorization: `Bearer ${session?.access_token || ''}`,
+                        },
+                        body: JSON.stringify({ message: workmatePrompt.trim() }),
+                      })
+                      const data = await res.json()
+                      setWorkmateReply(data.reply || data.message || 'No response.')
+                    } catch {
+                      setWorkmateReply('Unable to reach WorkMate right now.')
+                    } finally {
+                      setWorkmateLoading(false)
+                    }
+                  }}
+                  className="flex flex-col sm:flex-row gap-2.5"
+                >
+                  <input
+                    type="text"
+                    value={workmatePrompt}
+                    onChange={(e) => setWorkmatePrompt(e.target.value)}
+                    placeholder="Ask WorkMate: summarize my tasks, draft today's standup, check upcoming holidays..."
+                    className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={workmateLoading}
+                    className="px-5 py-2.5 rounded-xl bg-[#0A2A43] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Send size={13} />
+                    {workmateLoading ? 'Thinking...' : 'Ask WorkMate'}
+                  </button>
+                </form>
+
+                {workmateReply && (
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 whitespace-pre-line leading-relaxed">
+                    {workmateReply}
+                  </div>
+                )}
+
+                {workforceTasks.length > 0 && (
+                  <div className="pt-4 border-t border-slate-100 space-y-2.5">
+                    <h3 className="text-xs font-bold text-[#0A2A43] uppercase">My Workforce Task Lifecycle</h3>
+                    {workforceTasks.map((wt) => (
+                      <div key={wt.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div>
+                          <div className="font-bold text-[#0A2A43]">{wt.title}</div>
+                          <div className="text-[11px] text-slate-500">{wt.project_title} · Priority: {wt.priority}</div>
+                        </div>
+                        <select
+                          value={wt.workflow_status}
+                          onChange={async (e) => {
+                            const nextStatus = e.target.value
+                            await supabase
+                              .from('workforce_tasks')
+                              .update({ workflow_status: nextStatus, updated_at: new Date().toISOString() })
+                              .eq('id', wt.id)
+                            loadData()
+                          }}
+                          className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold"
+                        >
+                          {['ASSIGNED', 'ACCEPTED', 'IN_PROGRESS', 'SUBMITTED', 'UNDER_REVIEW', 'REVISION_REQUESTED', 'APPROVED', 'COMPLETED'].map((st) => (
+                            <option key={st} value={st}>{st}</option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
