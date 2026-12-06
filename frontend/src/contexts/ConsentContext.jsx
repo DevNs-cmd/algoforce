@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { supabase } from '../services/supabase'
 
 const STORAGE_KEY = 'af_cookie_consent_v1'
 const CONSENT_VERSION = 'v1.0'
@@ -24,6 +25,20 @@ function getOrCreateSessionId() {
 
 export async function recordConsentEvent(payload) {
   try {
+    if (supabase) {
+      await supabase.from('consent_records').insert({
+        session_id: getOrCreateSessionId(),
+        consent_type: payload.consentType,
+        consent_version: CONSENT_VERSION,
+        essential_accepted: payload.essentialAccepted ?? true,
+        functional_accepted: Boolean(payload.functionalAccepted),
+        analytics_accepted: Boolean(payload.analyticsAccepted),
+        marketing_accepted: Boolean(payload.marketingAccepted),
+        privacy_acknowledged: Boolean(payload.privacyAcknowledged),
+        user_agent: typeof navigator !== 'undefined' ? navigator.userAgent.slice(0, 240) : null,
+      })
+      return
+    }
     await fetch(`${API_BASE}/operations/consent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

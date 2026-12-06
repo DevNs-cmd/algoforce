@@ -6,6 +6,7 @@ import PondRippleSurface from '../components/common/PondRippleSurface'
 import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
 import FormConsentField from '../components/common/FormConsentField'
 import { recordConsentEvent } from '../contexts/ConsentContext'
+import { supabase } from '../services/supabase'
 
 const PARTNERSHIP_MODELS = [
   {
@@ -101,10 +102,27 @@ const Partnerships = () => {
     setErrorMessage('')
 
     try {
+      // 1. Store partner enquiry directly in Supabase service_enquiries
+      if (supabase) {
+        const { error: sbErr } = await supabase.from('service_enquiries').insert({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone || null,
+          company: formData.organization || null,
+          service_name: `Partner Inquiry - ${formData.partnershipModel}`,
+          description: formData.message || 'Partner application',
+          consent_version: 'v1.0',
+          privacy_acknowledged_at: new Date().toISOString(),
+          marketing_consent: Boolean(marketingAccepted),
+        })
+        if (sbErr) throw sbErr
+      }
+
+      // 2. Best-effort backend notification
       const apiBase = import.meta.env.DEV
         ? '/api'
         : `${import.meta.env.VITE_API_URL || 'https://algoforce-backend.onrender.com'}/api`
-      const res = await fetch(`${apiBase}/contact/submit`, {
+      fetch(`${apiBase}/contact/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -117,21 +135,16 @@ const Partnerships = () => {
           problem: `Partnership Model: ${formData.partnershipModel} | Organization: ${formData.organization} | Details: ${formData.message || 'Partner enquiry'}`,
           website: honeypot,
         })
-      })
+      }).catch(() => {})
 
-      if (res.ok) {
-        await recordConsentEvent({
-          consentType: 'partner_registration',
-          privacyAcknowledged: true,
-          marketingAccepted,
-        })
-        setIsSuccess(true)
-      } else {
-        const data = await res.json().catch(() => ({}))
-        setErrorMessage(data.message || 'Submission could not be processed. Please verify your details.')
-      }
-    } catch {
-      setErrorMessage('Network error submitting your application. Please email contact@algoforceai.com.')
+      await recordConsentEvent({
+        consentType: 'partner_registration',
+        privacyAcknowledged: true,
+        marketingAccepted,
+      })
+      setIsSuccess(true)
+    } catch (err) {
+      setErrorMessage(err?.message || 'Unable to submit your application. Please email contact@algoforceai.com.')
     } finally {
       setIsSubmitting(false)
     }

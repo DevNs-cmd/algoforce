@@ -8,6 +8,7 @@ import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
 import SunsetVelocity from '../components/common/SunsetVelocity'
 import FormConsentField from '../components/common/FormConsentField'
 import { recordConsentEvent } from '../contexts/ConsentContext'
+import { supabase } from '../services/supabase'
 
 const AUDIENCE_TABS = [
   { id: 'business', label: 'Commercial Business', icon: Building2, defaultDesc: 'Custom software, ERP integration, workflow automation, or enterprise web/mobile apps.' },
@@ -77,7 +78,25 @@ const Contact = () => {
     }
 
     try {
-      await submitContact(payload)
+      // 1. Store enquiry directly in Supabase service_enquiries
+      if (supabase) {
+        const { error: sbErr } = await supabase.from('service_enquiries').insert({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone || null,
+          company: formData.company || null,
+          service_name: `${activeAudience.toUpperCase()} - ${formData.industry}`,
+          description: `[Timeline: ${formData.timeline}] ${formData.message || 'General enquiry'}`,
+          consent_version: 'v1.0',
+          privacy_acknowledged_at: new Date().toISOString(),
+          marketing_consent: Boolean(marketingAccepted),
+        })
+        if (sbErr) throw sbErr
+      }
+
+      // 2. Best-effort backend email/SMS notification
+      submitContact(payload).catch(() => {})
+
       await recordConsentEvent({
         consentType: 'contact_form',
         privacyAcknowledged: true,
