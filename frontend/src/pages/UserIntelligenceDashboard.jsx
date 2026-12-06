@@ -117,14 +117,14 @@ export default function UserIntelligenceDashboard() {
     preferences && !preferences.onboarding_completed && !preferences.onboarding_skipped
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] pt-24 pb-20">
+    <div className="min-h-screen bg-transparent text-slate-900 pt-24 pb-20">
       <Helmet>
         <title>My Intelligence Account — AlgoForce</title>
       </Helmet>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
         {/* Account Header */}
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2563EB]">
               <UserCheck className="w-4 h-4" />

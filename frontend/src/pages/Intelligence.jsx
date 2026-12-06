@@ -288,7 +288,7 @@ export default function Intelligence() {
   }).format(new Date())
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] pt-24 pb-20">
+    <div className="min-h-screen bg-transparent text-slate-900 pt-24 pb-20">
       <Helmet>
         <title>AlgoForce Intelligence — AI, Research & Technology News</title>
         <meta
@@ -299,7 +299,7 @@ export default function Intelligence() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Editorial Publication Masthead */}
-        <header className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+        <header className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 text-xs">
             <div className="flex items-center gap-2.5 text-slate-500 font-medium">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
@@ -480,7 +480,7 @@ export default function Intelligence() {
                 {leadStory && (
                   <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                     {/* Lead Story (8 cols) */}
-                    <article className="lg:col-span-8 group bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                    <article className="lg:col-span-8 group bg-white border border-slate-200/80 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
                       <Link to={`/intelligence/${leadStory.category_slug}/${leadStory.slug}`}>
                         <ArticleCover
                           article={leadStory}
@@ -559,7 +559,7 @@ export default function Intelligence() {
                     </article>
 
                     {/* Top Headlines Wire (4 cols) */}
-                    <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <aside className="lg:col-span-4 bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
                       <div className="space-y-4">
                         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                           <h2 className="text-sm font-bold text-[#0A2A43] uppercase tracking-wider flex items-center gap-2">
@@ -614,7 +614,7 @@ export default function Intelligence() {
                       {gridArticles.map((article) => (
                         <article
                           key={article.id}
-                          className="group bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition"
+                          className="group bg-white border border-slate-200/80 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition"
                         >
                           <div>
                             <Link to={`/intelligence/${article.category_slug}/${article.slug}`}>

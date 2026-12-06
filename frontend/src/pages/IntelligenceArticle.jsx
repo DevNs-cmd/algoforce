@@ -167,7 +167,7 @@ export default function IntelligenceArticle() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] pt-24 pb-20">
+    <div className="min-h-screen bg-transparent text-slate-900 pt-24 pb-20">
       <Helmet>
         <title>{article.title} — AlgoForce Intelligence</title>
         <meta name="description" content={article.ai_summary} />
@@ -183,7 +183,7 @@ export default function IntelligenceArticle() {
           Back to AlgoForce Intelligence
         </Link>
 
-        <article className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6">
+        <article className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="px-3 py-1 rounded-full bg-blue-50 text-[#2563EB] font-bold uppercase tracking-wide">
               {article.category_slug.replace(/-/g, ' ')}
@@ -282,7 +282,7 @@ export default function IntelligenceArticle() {
         </article>
 
         {/* Grounded AI Reading Assistant */}
-        <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+        <section className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-[#2563EB]" />
             <h2 className="text-lg font-bold text-[#0A2A43]">Ask Intelligence Assistant</h2>
