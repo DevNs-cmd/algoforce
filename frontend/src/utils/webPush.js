@@ -223,6 +223,8 @@ export async function unsubscribeWebPush({ accessToken = null } = {}) {
   return true
 }
 
+const EDGE_SEND_PUSH_URL = `${import.meta.env.VITE_SUPABASE_URL || 'https://uszfrhgcpmupazqhihak.supabase.co'}/functions/v1/send-push`
+
 export async function sendSelfTestPush({ accessToken = null, title, body, url } = {}) {
   const sub = await getCurrentPushSubscription()
   if (!sub) throw new Error('Enable notifications first before sending a test.')
@@ -230,10 +232,28 @@ export async function sendSelfTestPush({ accessToken = null, title, body, url } 
   const headers = { 'Content-Type': 'application/json' }
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
 
-  const res = await fetch(`${API_BASE_URL}/api/push/test-self`, {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/push/test-self`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        endpoint: sub.endpoint,
+        visitorToken,
+        title,
+        body,
+        url,
+      }),
+    })
+    if (res.ok) return await res.json()
+  } catch {
+    // Fallback to Supabase Edge Function
+  }
+
+  const edgeRes = await fetch(EDGE_SEND_PUSH_URL, {
     method: 'POST',
     headers,
     body: JSON.stringify({
+      action: 'test_self',
       endpoint: sub.endpoint,
       visitorToken,
       title,
@@ -241,7 +261,7 @@ export async function sendSelfTestPush({ accessToken = null, title, body, url } 
       url,
     }),
   })
-  const data = await res.json()
-  if (!res.ok) throw new Error(data.error || 'Test push failed.')
+  const data = await edgeRes.json()
+  if (!edgeRes.ok) throw new Error(data.error || 'Test push failed.')
   return data
 }

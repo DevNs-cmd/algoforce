@@ -123,12 +123,19 @@ export default function AdminPortal() {
         fetch(`${API_BASE}/push/admin/stats`, {
           headers: { Authorization: `Bearer ${session.access_token}` },
         })
-          .then((r) => r.json())
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
           .then((ps) => {
             setPushSubscribersCount(ps.activeSubscribers || 0)
             setPushLogs(ps.logs || [])
           })
-          .catch(() => {})
+          .catch(async () => {
+            const { data: logsData } = await supabase
+              .from('push_delivery_logs')
+              .select('*')
+              .order('created_at', { ascending: false })
+              .limit(20)
+            setPushLogs(logsData || [])
+          })
       }
     } finally {
       setLoading(false)
@@ -1013,24 +1020,49 @@ export default function AdminPortal() {
                   onSubmit={async (e) => {
                     e.preventDefault()
                     setNotice({ type: '', text: '' })
-                    const res = await fetch(`${API_BASE}/push/admin/send`, {
-                      method: 'POST',
-                      headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${session?.access_token || ''}`,
-                      },
-                      body: JSON.stringify(pushForm),
-                    })
-                    const data = await res.json()
-                    if (res.ok) {
+                    const edgeSendUrl = `${import.meta.env.VITE_SUPABASE_URL || 'https://uszfrhgcpmupazqhihak.supabase.co'}/functions/v1/send-push`
+                    let sentOk = false
+                    let data = null
+
+                    try {
+                      const res = await fetch(`${API_BASE}/push/admin/send`, {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                          Authorization: `Bearer ${session?.access_token || ''}`,
+                        },
+                        body: JSON.stringify(pushForm),
+                      })
+                      if (res.ok) {
+                        data = await res.json()
+                        sentOk = true
+                      }
+                    } catch {
+                      // Fallback to Supabase Edge Function
+                    }
+
+                    if (!sentOk) {
+                      const edgeRes = await fetch(edgeSendUrl, {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'application/json',
+                          Authorization: `Bearer ${session?.access_token || ''}`,
+                        },
+                        body: JSON.stringify({ action: 'admin_send', ...pushForm }),
+                      })
+                      data = await edgeRes.json()
+                      sentOk = edgeRes.ok
+                    }
+
+                    if (sentOk) {
                       setNotice({
                         type: 'success',
-                        text: `Push campaign sent: ${data.sentCount || 0} delivered, ${data.expiredCleaned || 0} expired cleaned.`,
+                        text: `Push campaign sent: ${data?.sentCount || 0} delivered, ${data?.expiredCleaned || 0} expired cleaned.`,
                       })
                       setPushForm({ title: '', body: '', url: '/intelligence', category: 'ai_news', audience: 'all' })
                       loadAll()
                     } else {
-                      setNotice({ type: 'error', text: data.error || 'Push broadcast failed.' })
+                      setNotice({ type: 'error', text: data?.error || 'Push broadcast failed.' })
                     }
                   }}
                   className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 space-y-3"
