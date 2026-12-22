@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Brain, Factory, Search, Cpu, ArrowRight, CheckCircle2, ShieldCheck, Sparkles, AlertCircle, GraduationCap, ExternalLink } from 'lucide-react'
 import SeoHead from '../components/common/SeoHead'
 import PondRippleSurface from '../components/common/PondRippleSurface'
+import AlgoForceMenuFeature from '../components/sections/AlgoForceMenuFeature'
 import SilkDrapeSurface from '../components/common/SilkDrapeSurface'
 import CircularGallery from '../components/common/CircularGallery'
 
@@ -133,6 +134,9 @@ const Products = () => {
             </p>
           </div>
         </PondRippleSurface>
+
+        {/* Featured Live Product: AlgoForce Menu */}
+        <AlgoForceMenuFeature />
 
         {/* Clean SaaS Product Showcase */}
         <div className="rounded-3xl bg-white border border-slate-200 shadow-[0_18px_45px_-14px_rgba(10,42,67,0.08)] p-5 sm:p-8 md:p-10 mb-16">

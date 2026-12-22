@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Database, Factory, Globe, Cpu, Check, ChevronRight, Lock, Terminal } from 'lucide-react'
 import { SectionCanvas, SectionHeader, FolderTabEar } from './sectionPrimitives'
 import LiquidGlassSurface from '../common/LiquidGlassSurface'
+import AlgoForceMenuFeature from './AlgoForceMenuFeature'
 
 const PRODUCTS = [
   {
@@ -147,6 +148,9 @@ const SelectedProductsSection = () => {
           description="Practical software products developed by AlgoForce alongside custom engineering projects."
           inView={inView}
         />
+
+        {/* Featured Live Product: AlgoForce Menu */}
+        <AlgoForceMenuFeature />
 
         {/* Sleek Liquid-Glass Dock-Style Switcher & Spotlight */}
         <LiquidGlassSurface className="rounded-[28px] sm:rounded-[32px] border border-[#dce6f5] shadow-[0_18px_45px_-14px_rgba(10,42,67,0.1)] p-5 sm:p-8 lg:p-10 mb-8">
