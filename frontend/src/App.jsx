@@ -14,7 +14,6 @@ import Breadcrumbs from './components/common/Breadcrumbs'
 import GlassShatterProvider from './components/common/GlassShatterTransition'
 import CookieConsentBanner from './components/common/CookieConsentBanner'
 import AlgoForcePulse from './components/common/AlgoForcePulse'
-import ChristmasPopup from './features/christmas/ChristmasPopup'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import { ROUTE_IMPORTS } from './utils/routePreload'
 
@@ -47,7 +46,6 @@ const KnowledgeHub = lazy(() => import('./pages/KnowledgeHub'))
 const Community = lazy(() => import('./pages/Community'))
 const Launchpad = lazy(() => import('./pages/Launchpad'))
 const AIWorkspace = lazy(() => import('./pages/AIWorkspace'))
-const ChristmasCanvas = lazy(() => import('./pages/ChristmasCanvas'))
 const AIBuilder = lazy(() => import('./pages/AIBuilder'))
 const Academy = lazy(ROUTE_IMPORTS['/academy'])
 const Dashboard = lazy(() => import('./pages/Dashboard'))
@@ -245,7 +243,6 @@ const AppShell = () => {
             <Route path="/launchpad" element={<Launchpad />} />
             <Route path="/partners" element={<PartnerNetwork />} />
             <Route path="/ai-workspace" element={<AIWorkspace />} />
-            <Route path="/christmas" element={<ChristmasCanvas />} />
             <Route path="/account" element={<ProtectedRoute loginPortal="client"><UserIntelligenceDashboard /></ProtectedRoute>} />
             <Route path="/ai-builder" element={<AIBuilder />} />
             <Route path="/nexus" element={<Nexus />} />
@@ -287,7 +284,6 @@ const AppShell = () => {
       )}
       <CookieConsentBanner />
       <AlgoForcePulse />
-      <ChristmasPopup />
     </div>
     </GlassShatterProvider>
   )
