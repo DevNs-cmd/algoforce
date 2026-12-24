@@ -1,0 +1,246 @@
+// AlgoForce Christmas Canvas 2026 — Templates, Decorations, Moods & Formats
+
+export const CHRISTMAS_FORMATS = {
+  portrait: {
+    id: 'portrait',
+    label: 'Portrait Card',
+    ratioLabel: '4:5',
+    width: 1080,
+    height: 1350,
+    aspectClass: 'aspect-[4/5]',
+  },
+  landscape: {
+    id: 'landscape',
+    label: 'Landscape Card',
+    ratioLabel: '16:10',
+    width: 1440,
+    height: 900,
+    aspectClass: 'aspect-[16/10]',
+  },
+  story: {
+    id: 'story',
+    label: 'Instagram Story',
+    ratioLabel: '9:16',
+    width: 1080,
+    height: 1920,
+    aspectClass: 'aspect-[9/16]',
+  },
+  square: {
+    id: 'square',
+    label: 'Square Social',
+    ratioLabel: '1:1',
+    width: 1080,
+    height: 1080,
+    aspectClass: 'aspect-square',
+  },
+}
+
+export const FONT_OPTIONS = [
+  { id: 'serif', label: 'Instrument Serif', css: '"Instrument Serif", Georgia, serif' },
+  { id: 'outfit', label: 'Outfit Editorial', css: '"Outfit", "Inter", sans-serif' },
+  { id: 'georgia', label: 'Classic Georgia', css: 'Georgia, "Times New Roman", serif' },
+  { id: 'mono', label: 'Modern Mono', css: 'ui-monospace, SFMono-Regular, Menlo, monospace' },
+]
+
+export const CHRISTMAS_TEMPLATES = [
+  {
+    id: 'classic',
+    name: 'Classic Christmas',
+    subtitle: 'Heirloom Double-Border & Holly',
+    bgColor: '#FCF8F0',
+    accentColor: '#9E2A2B',
+    secondaryColor: '#1B4332',
+    goldColor: '#B68D40',
+    textColor: '#1D2B24',
+    fontId: 'serif',
+    layout: 'heirloom-frame',
+    defaultGreeting: 'Merry Christmas',
+    defaultDecorations: [
+      { id: 'd1', type: 'tree', x: 50, y: 18, scale: 1.05, rotation: 0 },
+      { id: 'd2', type: 'star', x: 18, y: 14, scale: 0.85, rotation: -10 },
+      { id: 'd3', type: 'bell', x: 82, y: 14, scale: 0.85, rotation: 10 },
+    ],
+  },
+  {
+    id: 'winter-wonderland',
+    name: 'Winter Wonderland',
+    subtitle: 'Crisp Frost & Pine Crest',
+    bgColor: '#F2F7FB',
+    accentColor: '#1D4E89',
+    secondaryColor: '#0F2C4C',
+    goldColor: '#7AA6C2',
+    textColor: '#0F243E',
+    fontId: 'outfit',
+    layout: 'frost-arch',
+    defaultGreeting: 'Peace & Joy This Winter',
+    defaultDecorations: [
+      { id: 'd1', type: 'snowflake', x: 18, y: 16, scale: 1.0, rotation: 0 },
+      { id: 'd2', type: 'snowman', x: 82, y: 78, scale: 1.0, rotation: 0 },
+      { id: 'd3', type: 'snowflake', x: 84, y: 20, scale: 0.8, rotation: 25 },
+    ],
+  },
+  {
+    id: 'minimal',
+    name: 'Minimal Christmas',
+    subtitle: 'Swiss Editorial Grid',
+    bgColor: '#FFFFFF',
+    accentColor: '#1B4332',
+    secondaryColor: '#0A2A43',
+    goldColor: '#C59B27',
+    textColor: '#111827',
+    fontId: 'outfit',
+    layout: 'swiss-minimal',
+    defaultGreeting: 'Season’s Greetings',
+    defaultDecorations: [
+      { id: 'd1', type: 'star', x: 50, y: 14, scale: 0.9, rotation: 0 },
+    ],
+  },
+  {
+    id: 'luxury',
+    name: 'Luxury Christmas',
+    subtitle: 'Warm Ivory & Brushed Gold',
+    bgColor: '#FAF5EA',
+    accentColor: '#8C6239',
+    secondaryColor: '#1A3A2E',
+    goldColor: '#C59B27',
+    textColor: '#2A2118',
+    fontId: 'georgia',
+    layout: 'gold-atelier',
+    defaultGreeting: 'Warmest Wishes',
+    defaultDecorations: [
+      { id: 'd1', type: 'candle', x: 20, y: 78, scale: 0.95, rotation: 0 },
+      { id: 'd2', type: 'ornament', x: 80, y: 18, scale: 0.95, rotation: 0 },
+      { id: 'd3', type: 'lights', x: 50, y: 9, scale: 1.25, rotation: 0 },
+    ],
+  },
+  {
+    id: 'cute',
+    name: 'Cute Christmas',
+    subtitle: 'Playful Illustrated Cheer',
+    bgColor: '#FFF9F4',
+    accentColor: '#C83E4D',
+    secondaryColor: '#2D6A4F',
+    goldColor: '#E09F3E',
+    textColor: '#2B2118',
+    fontId: 'outfit',
+    layout: 'scallop-playful',
+    defaultGreeting: 'Ho Ho Hello!',
+    defaultDecorations: [
+      { id: 'd1', type: 'santa', x: 22, y: 76, scale: 1.0, rotation: -6 },
+      { id: 'd2', type: 'reindeer', x: 80, y: 76, scale: 1.0, rotation: 6 },
+      { id: 'd3', type: 'gift', x: 50, y: 80, scale: 0.9, rotation: 0 },
+    ],
+  },
+  {
+    id: 'cozy',
+    name: 'Cozy Christmas',
+    subtitle: 'Fireside Hearth & Ribbon',
+    bgColor: '#F7EFE5',
+    accentColor: '#7F2B28',
+    secondaryColor: '#3D5A45',
+    goldColor: '#B07D4F',
+    textColor: '#2E1E16',
+    fontId: 'serif',
+    layout: 'ribbon-hearth',
+    defaultGreeting: 'Cozy Christmas Wishes',
+    defaultDecorations: [
+      { id: 'd1', type: 'ribbon', x: 50, y: 13, scale: 1.05, rotation: 0 },
+      { id: 'd2', type: 'candle', x: 82, y: 76, scale: 0.95, rotation: 0 },
+    ],
+  },
+  {
+    id: 'modern-typo',
+    name: 'Modern Typography',
+    subtitle: 'Bold Poster Composition',
+    bgColor: '#F8FAFC',
+    accentColor: '#0A2A43',
+    secondaryColor: '#B91C1C',
+    goldColor: '#C59B27',
+    textColor: '#0A2A43',
+    fontId: 'mono',
+    layout: 'poster-typo',
+    defaultGreeting: 'DEC 25 // JOY',
+    defaultDecorations: [
+      { id: 'd1', type: 'tree', x: 82, y: 20, scale: 0.9, rotation: 0 },
+      { id: 'd2', type: 'snowflake', x: 18, y: 78, scale: 0.9, rotation: 15 },
+    ],
+  },
+  {
+    id: 'festive-celebration',
+    name: 'Festive Celebration',
+    subtitle: 'Garland Lights & Ornaments',
+    bgColor: '#FFFDF8',
+    accentColor: '#B91C1C',
+    secondaryColor: '#166534',
+    goldColor: '#D97706',
+    textColor: '#1F2937',
+    fontId: 'serif',
+    layout: 'festive-garland',
+    defaultGreeting: 'Celebrate & Shine',
+    defaultDecorations: [
+      { id: 'd1', type: 'lights', x: 50, y: 9, scale: 1.35, rotation: 0 },
+      { id: 'd2', type: 'ornament', x: 18, y: 22, scale: 0.95, rotation: -8 },
+      { id: 'd3', type: 'gift', x: 82, y: 78, scale: 1.0, rotation: 5 },
+    ],
+  },
+]
+
+export const DECORATION_LIBRARY = [
+  { type: 'tree', label: 'Christmas Tree', emoji: '🎄' },
+  { type: 'snowflake', label: 'Snowflake', emoji: '❄️' },
+  { type: 'star', label: 'Golden Star', emoji: '⭐' },
+  { type: 'bell', label: 'Festive Bell', emoji: '🔔' },
+  { type: 'ornament', label: 'Ornament', emoji: '🪩' },
+  { type: 'gift', label: 'Gift Box', emoji: '🎁' },
+  { type: 'ribbon', label: 'Ribbon Bow', emoji: '🎀' },
+  { type: 'santa', label: 'Santa', emoji: '🎅' },
+  { type: 'reindeer', label: 'Reindeer', emoji: '🦌' },
+  { type: 'snowman', label: 'Snowman', emoji: '⛄' },
+  { type: 'candle', label: 'Candlelight', emoji: '🕯️' },
+  { type: 'lights', label: 'Christmas Lights', emoji: '✨' },
+]
+
+export const MESSAGE_MOODS = [
+  {
+    mood: 'Heartwarming',
+    suggestions: [
+      'May your home be filled with quiet warmth, meaningful conversations, and memories that stay long after the lights come down.',
+      'Wishing you peace, gentle joy, and every reason to smile with the people who matter most this Christmas.',
+    ],
+  },
+  {
+    mood: 'Funny',
+    suggestions: [
+      'Dear Santa, I can explain most of my 2026 commits. Wishing you zero bugs, endless hot cocoa, and a well-deserved break!',
+      'May your holidays be merry, bright, and completely free of awkward small talk and tangled fairy lights.',
+    ],
+  },
+  {
+    mood: 'Romantic',
+    suggestions: [
+      'Every season feels brighter with you beside me. Thank you for turning ordinary days into my favorite Christmas memories.',
+      'All I truly wanted this Christmas is already here—more moments, laughter, and adventures with you.',
+    ],
+  },
+  {
+    mood: 'Friendship',
+    suggestions: [
+      'Grateful for every late-night chat, shared laugh, and steady support this year. Have an unforgettable Christmas!',
+      'Here’s to good friends, warm gatherings, and an even brighter year ahead for both of us.',
+    ],
+  },
+  {
+    mood: 'Family',
+    suggestions: [
+      'No matter how far apart we are, Christmas always brings our hearts back to the same table. Sending all my love home.',
+      'Thank you for being my anchor and my joy through every season. Wishing our family health, warmth, and laughter.',
+    ],
+  },
+  {
+    mood: 'Professional',
+    suggestions: [
+      'Thank you for your trust, collaboration, and partnership throughout 2026. Wishing you and your team a joyful holiday season.',
+      'Warmest season’s greetings from all of us—may the coming year bring clarity, progress, and shared success.',
+    ],
+  },
+]

@@ -1,5 +1,6 @@
 import SeoHead from '../components/common/SeoHead'
 import Hero from '../components/sections/Hero'
+import HomeChristmasBanner from '../features/christmas/HomeChristmasBanner'
 import PracticeLifecycleStrip from '../components/sections/PracticeLifecycleStrip'
 import WhoWeWorkWith from '../components/sections/WhoWeWorkWith'
 import SixDivisions from '../components/sections/SixDivisions'
@@ -17,6 +18,9 @@ const Home = () => {
 
       {/* 1. PROFESSIONAL HERO — Brand positioning & background video slider */}
       <Hero />
+
+      {/* SEASONAL CAMPAIGN ENTRY — AlgoForce Christmas Canvas 2026 */}
+      <HomeChristmasBanner />
 
       {/* TRANSITION STRIP — Full-Lifecycle Delivery & Practice Divisions */}
       <PracticeLifecycleStrip />

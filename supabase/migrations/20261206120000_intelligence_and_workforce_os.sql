@@ -385,7 +385,7 @@ CREATE POLICY "User manage own reading history" ON public.reading_history FOR AL
 
 DROP POLICY IF EXISTS "User read/manage own newsletter" ON public.newsletter_subscriptions;
 CREATE POLICY "User read/manage own newsletter" ON public.newsletter_subscriptions
-  FOR ALL USING (auth.uid() = user_id OR public.is_admin());
+  FOR ALL USING (auth.uid() = user_id OR public.is_admin()); DROP POLICY IF EXISTS "USER READ/MANGAGES"
 
 -- Workforce OS RLS
 DROP POLICY IF EXISTS "Staff read departments" ON public.departments;
