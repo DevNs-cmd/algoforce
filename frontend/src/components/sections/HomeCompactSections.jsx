@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight,
-  Building2,
   Check,
   Code2,
-  Compass,
   Cpu,
   ExternalLink,
   Factory,
@@ -15,10 +14,12 @@ import {
   Layers,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Truck,
   Briefcase,
 } from 'lucide-react'
+import './SectionSurfaces.css'
+
+const MotionLink = motion.create(Link)
 
 const WHAT_WE_BUILD = [
   {
@@ -88,10 +89,18 @@ const PARTNERSHIP_TYPES = [
 ]
 
 export function WhatWeBuildSection() {
+  const prefersReducedMotion = useReducedMotion()
+
   return (
     <section className="w-full py-8 sm:py-10 px-4 sm:px-8 lg:px-14">
       <div className="max-w-[1220px] mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-3"
+        >
           <div>
             <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#2563EB]">
               What We Build
@@ -103,28 +112,33 @@ export function WhatWeBuildSection() {
           <Link to="/services" className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1">
             Explore Services <ArrowRight size={13} />
           </Link>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {WHAT_WE_BUILD.map((item) => {
+          {WHAT_WE_BUILD.map((item, idx) => {
             const Icon = item.icon
             return (
-              <Link
+              <MotionLink
                 key={item.title}
                 to={item.to}
-                className="rounded-2xl bg-white border border-[#e3e8f0] p-5 hover:border-[#2563EB]/50 transition-colors shadow-2xs flex flex-col justify-between space-y-4"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                className="group rounded-2xl bg-white border border-[#e3e8f0] p-5 hover:border-[#2563EB]/50 hover:shadow-[0_14px_30px_-14px_rgba(10,42,67,0.12)] transition-all shadow-2xs flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 text-[#2563EB] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 text-[#2563EB] flex items-center justify-center group-hover:scale-105 transition-transform">
                     <Icon size={17} />
                   </div>
                   <h3 className="text-sm font-bold text-[#0A2A43]">{item.title}</h3>
                   <p className="text-xs text-[#4A5769] leading-relaxed">{item.desc}</p>
                 </div>
-                <span className="text-[11px] font-semibold text-[#0A2A43] inline-flex items-center gap-1">
-                  Learn more <ArrowRight size={12} />
+                <span className="text-[11px] font-semibold text-[#0A2A43] inline-flex items-center gap-1 group-hover:text-[#2563EB] transition-colors">
+                  Learn more <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
                 </span>
-              </Link>
+              </MotionLink>
             )
           })}
         </div>
@@ -134,10 +148,19 @@ export function WhatWeBuildSection() {
 }
 
 export function CompactServicesSection() {
+  const prefersReducedMotion = useReducedMotion()
+
   return (
     <section className="w-full py-8 sm:py-10 px-4 sm:px-8 lg:px-14">
-      <div className="max-w-[1220px] mx-auto rounded-[28px] bg-white border border-[#e3e8f0] p-6 sm:p-10 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-100 pb-5">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.12 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className="saas-canvas relative max-w-[1220px] mx-auto rounded-[28px] border border-[#e3e8f0] p-6 sm:p-10 space-y-6 overflow-hidden shadow-[0_1px_3px_rgba(10,42,67,0.03),0_18px_45px_-26px_rgba(10,42,67,0.08)]"
+      >
+        <div className="saas-dot-matrix absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200/70 pb-5">
           <div>
             <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#2563EB]">
               Technology Services
@@ -148,34 +171,47 @@ export function CompactServicesSection() {
           </div>
           <Link
             to="/services"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#f8fafc] border border-[#dce3ec] text-xs font-semibold text-[#0A2A43] hover:bg-slate-100 self-start"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#dce3ec] text-xs font-semibold text-[#0A2A43] hover:bg-slate-50 self-start transition-colors"
           >
             View All Services <ArrowRight size={13} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {SERVICES_SIX.map((svc) => (
-            <Link
+        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {SERVICES_SIX.map((svc, idx) => (
+            <MotionLink
               key={svc.name}
               to="/services"
-              className="rounded-2xl bg-[#f8fafc] border border-[#e5eaf2] p-4 hover:border-[#0A2A43]/30 transition-colors space-y-1.5"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+              className="rounded-2xl bg-white/95 border border-[#e5eaf2] p-4 hover:border-[#0A2A43]/30 hover:shadow-[0_12px_26px_-14px_rgba(10,42,67,0.12)] transition-all space-y-1.5"
             >
               <h3 className="text-sm font-bold text-[#0A2A43]">{svc.name}</h3>
               <p className="text-xs text-[#4A5769] leading-relaxed">{svc.desc}</p>
-            </Link>
+            </MotionLink>
           ))}
         </div>
-      </div>
+      </motion.div>
     </section>
   )
 }
 
 export function CompactIndustriesSection() {
+  const prefersReducedMotion = useReducedMotion()
+
   return (
     <section className="w-full py-8 sm:py-10 px-4 sm:px-8 lg:px-14">
       <div className="max-w-[1220px] mx-auto space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-3"
+        >
           <div>
             <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#2563EB]">
               Industries
@@ -187,22 +223,27 @@ export function CompactIndustriesSection() {
           <Link to="/industries" className="text-xs font-semibold text-[#2563EB] hover:underline inline-flex items-center gap-1">
             Explore Industries <ArrowRight size={13} />
           </Link>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {INDUSTRIES.map((ind) => {
+          {INDUSTRIES.map((ind, idx) => {
             const Icon = ind.icon
             return (
-              <Link
+              <MotionLink
                 key={ind.name}
                 to={ind.to}
-                className="rounded-2xl bg-white border border-[#e3e8f0] p-4 text-center hover:border-[#2563EB]/50 transition-colors space-y-2"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+                className="group rounded-2xl bg-white border border-[#e3e8f0] p-4 text-center hover:border-[#2563EB]/50 hover:shadow-[0_12px_26px_-14px_rgba(10,42,67,0.12)] transition-all space-y-2"
               >
-                <div className="w-9 h-9 mx-auto rounded-xl bg-slate-50 border border-slate-200 text-[#0A2A43] flex items-center justify-center">
+                <div className="w-9 h-9 mx-auto rounded-xl bg-slate-50 border border-slate-200 text-[#0A2A43] flex items-center justify-center group-hover:scale-105 group-hover:text-[#2563EB] transition-all">
                   <Icon size={16} />
                 </div>
                 <div className="text-xs font-semibold text-[#0A2A43]">{ind.name}</div>
-              </Link>
+              </MotionLink>
             )
           })}
         </div>
@@ -212,10 +253,19 @@ export function CompactIndustriesSection() {
 }
 
 export function TechnologyPortfolioSection() {
+  const prefersReducedMotion = useReducedMotion()
+
   return (
     <section className="w-full py-8 sm:py-10 px-4 sm:px-8 lg:px-14">
-      <div className="max-w-[1220px] mx-auto rounded-[28px] bg-white border border-[#e3e8f0] p-6 sm:p-10 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-100 pb-5">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.12 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className="saas-canvas relative max-w-[1220px] mx-auto rounded-[28px] border border-[#e3e8f0] p-6 sm:p-10 space-y-6 overflow-hidden shadow-[0_1px_3px_rgba(10,42,67,0.03),0_18px_45px_-26px_rgba(10,42,67,0.08)]"
+      >
+        <div className="saas-dot-matrix absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200/70 pb-5">
           <div>
             <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#2563EB]">
               Technology Portfolio
@@ -229,9 +279,13 @@ export function TechnologyPortfolioSection() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* LIVE */}
-          <div className="lg:col-span-5 rounded-2xl bg-[#f8fafc] border border-emerald-200 p-6 flex flex-col justify-between space-y-4">
+          <motion.div
+            whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+            transition={{ duration: 0.2 }}
+            className="lg:col-span-5 rounded-2xl bg-white border border-emerald-200 p-6 flex flex-col justify-between space-y-4 shadow-2xs"
+          >
             <div className="space-y-3">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-mono font-bold uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -250,15 +304,20 @@ export function TechnologyPortfolioSection() {
             >
               Open AlgoForce Menu <ExternalLink size={13} />
             </a>
-          </div>
+          </motion.div>
 
           {/* IN DEVELOPMENT / R&D */}
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {IN_DEVELOPMENT_PORTFOLIO.map((item) => (
-              <Link
+            {IN_DEVELOPMENT_PORTFOLIO.map((item, idx) => (
+              <MotionLink
                 key={item.name}
                 to="/products"
-                className="rounded-2xl bg-[#f8fafc] border border-[#e3e8f0] p-4 hover:border-slate-300 transition-colors flex flex-col justify-between space-y-2"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                className="rounded-2xl bg-white/95 border border-[#e3e8f0] p-4 hover:border-slate-300 hover:shadow-[0_12px_26px_-14px_rgba(10,42,67,0.1)] transition-all flex flex-col justify-between space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-[#0A2A43]">{item.name}</h3>
@@ -267,21 +326,29 @@ export function TechnologyPortfolioSection() {
                   </span>
                 </div>
                 <p className="text-xs text-[#4A5769]">{item.note}</p>
-              </Link>
+              </MotionLink>
             ))}
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   )
 }
 
 export function CompactWhyAndPartnershipsSection() {
+  const prefersReducedMotion = useReducedMotion()
+
   return (
     <section className="w-full py-8 sm:py-10 px-4 sm:px-8 lg:px-14">
       <div className="max-w-[1220px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Section 7 — Why AlgoForce */}
-        <div className="lg:col-span-6 rounded-[28px] bg-white border border-[#e3e8f0] p-6 sm:p-8 space-y-5">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:col-span-6 rounded-[28px] bg-white border border-[#e3e8f0] p-6 sm:p-8 space-y-5 shadow-[0_1px_3px_rgba(10,42,67,0.03),0_18px_45px_-26px_rgba(10,42,67,0.08)]"
+        >
           <div>
             <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#2563EB]">
               Why AlgoForce
@@ -301,10 +368,16 @@ export function CompactWhyAndPartnershipsSection() {
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Section 8 — Partnerships */}
-        <div className="lg:col-span-6 rounded-[28px] bg-white border border-[#e3e8f0] p-6 sm:p-8 flex flex-col justify-between space-y-5">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:col-span-6 rounded-[28px] bg-white border border-[#e3e8f0] p-6 sm:p-8 flex flex-col justify-between space-y-5 shadow-[0_1px_3px_rgba(10,42,67,0.03),0_18px_45px_-26px_rgba(10,42,67,0.08)]"
+        >
           <div className="space-y-4">
             <div>
               <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#2563EB] inline-flex items-center gap-1.5">
@@ -330,12 +403,12 @@ export function CompactWhyAndPartnershipsSection() {
 
           <Link
             to="/partnerships"
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0A2A43] hover:bg-[#113D61] text-white text-xs font-semibold self-start transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0A2A43] hover:bg-[#113D61] text-white text-xs font-semibold self-start transition-all hover:-translate-y-0.5"
           >
             <span>Explore Partnerships</span>
             <ArrowRight size={14} />
           </Link>
-        </div>
+        </motion.div>
       </div>
     </section>
   )
