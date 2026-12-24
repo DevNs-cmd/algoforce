@@ -13,8 +13,8 @@ const PRODUCTS = [
     tabLabel: 'TallyGPT Finance AI',
     name: 'TallyGPT Finance AI',
     badge: 'Accounting Automation',
-    status: 'Ready for Demonstration',
-    statusColor: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    status: 'In Development',
+    statusColor: 'bg-slate-100 text-slate-700 border-slate-200',
     icon: Database,
     targetAudience: 'Finance teams and business owners using Tally Prime or Tally ERP 9.',
     whatItDoes:
@@ -43,8 +43,8 @@ const PRODUCTS = [
     tabLabel: 'FactoryGPT',
     name: 'FactoryGPT',
     badge: 'Manufacturing Operations',
-    status: 'Active Client Deployment',
-    statusColor: 'bg-blue-50 text-[#2563EB] border-blue-200',
+    status: 'In Development',
+    statusColor: 'bg-slate-100 text-slate-700 border-slate-200',
     icon: Factory,
     targetAudience: 'Plant managers, quality teams and manufacturing supervisors.',
     whatItDoes:
@@ -73,8 +73,8 @@ const PRODUCTS = [
     tabLabel: 'CiteRank GEO',
     name: 'CiteRank GEO',
     badge: 'AI Search Visibility',
-    status: 'Active Proprietary Platform',
-    statusColor: 'bg-purple-50 text-purple-900 border-purple-200',
+    status: 'In Development',
+    statusColor: 'bg-slate-100 text-slate-700 border-slate-200',
     icon: Globe,
     targetAudience: 'B2B firms tracking company visibility across AI answer tools.',
     whatItDoes:
@@ -103,8 +103,8 @@ const PRODUCTS = [
     tabLabel: 'Crucible R&D',
     name: 'Crucible Engineering Sandbox',
     badge: 'Engineering Tools',
-    status: 'Internal R&D Initiative',
-    statusColor: 'bg-slate-100 text-slate-800 border-slate-200',
+    status: 'In Development / R&D',
+    statusColor: 'bg-slate-100 text-slate-700 border-slate-200',
     icon: Cpu,
     targetAudience: 'AlgoForce engineering teams and delivery partners.',
     whatItDoes:

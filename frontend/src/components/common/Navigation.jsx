@@ -162,10 +162,14 @@ const Navigation = () => {
             </div>
           </Link>
 
-          {/* Desktop Navigation Links — only on xl screens so it NEVER wraps or breaks */}
-          <div className="hidden xl:flex items-center gap-3.5 2xl:gap-5 flex-nowrap">
+          {/* Desktop Navigation Links — prioritized product-first order */}
+          <div className="hidden xl:flex items-center gap-4 2xl:gap-6 flex-nowrap">
             <Link to="/" className={navLinkClass(location.pathname === "/")}>
               Home
+            </Link>
+
+            <Link to="/products" className={navLinkClass(location.pathname === "/products")}>
+              Products
             </Link>
 
             {/* Services Dropdown */}
@@ -255,18 +259,6 @@ const Navigation = () => {
                 )}
               </AnimatePresence>
             </div>
-
-            <Link to="/products" className={navLinkClass(location.pathname === "/products")}>
-              Products
-            </Link>
-
-            <Link to="/intelligence" className={navLinkClass(location.pathname.startsWith("/intelligence"))}>
-              Intelligence
-            </Link>
-
-            <Link to="/labs" className={navLinkClass(location.pathname === "/labs")}>
-              Labs
-            </Link>
 
             <Link to="/partnerships" className={navLinkClass(location.pathname === "/partnerships")}>
               Partnerships

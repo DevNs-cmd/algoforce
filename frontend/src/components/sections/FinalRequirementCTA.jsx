@@ -31,14 +31,14 @@ const FinalRequirementCTA = () => {
             </div>
 
             <h2 className="font-['Outfit',sans-serif] text-3xl sm:text-5xl md:text-[3.2rem] font-semibold text-[#0A2A43] mb-5 tracking-[-0.03em] leading-[1.1]">
-              <span className="block">Have a Project in Mind?</span>
+              <span className="block">Have a Business Problem</span>
               <span className="block mt-1.5 text-[#6E7B8C] font-medium">
-                Let&apos;s discuss it.
+                Worth Solving?
               </span>
             </h2>
 
             <p className="max-w-xl mx-auto lg:mx-0 text-sm sm:text-base md:text-[17px] text-[#4A5769] font-normal leading-[1.65] mb-9">
-              Tell us what you need. Let&apos;s discuss the right technology solution.
+              Let&apos;s discuss how technology can help your business move forward.
             </p>
 
             {/* Action Links */}
