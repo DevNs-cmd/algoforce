@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import './SectionSurfaces.css'
 
-const MotionLink = motion.create(Link)
+const MotionLink = motion(Link)
 
 const WHAT_WE_BUILD = [
   {
