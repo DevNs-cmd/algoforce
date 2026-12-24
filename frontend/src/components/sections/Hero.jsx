@@ -469,18 +469,18 @@ const Hero = () => {
             {...cardEntrance(0.12)}
             className="font-['Outfit',sans-serif] text-[2rem] min-[400px]:text-[2.35rem] sm:text-[3rem] lg:text-[2.75rem] xl:text-[3.5rem] 2xl:text-[3.85rem] font-semibold tracking-[-0.032em] leading-[1.1] text-[#0A2A43] mb-5"
           >
-            <span className="block">Technology That Moves</span>
+            <span className="block">Your Technology Partner.</span>
             <span className="block mt-1.5 text-[#6F7C8E] font-medium">
-              Business Forward.
+              From Problem to Progress.
             </span>
           </motion.h1>
 
           {/* Supporting Description */}
           <motion.p
             {...cardEntrance(0.18)}
-            className="mx-auto max-w-[540px] text-[14.5px] sm:text-[15.5px] xl:text-[16.5px] leading-[1.65] text-[#4A5769] font-normal mb-8"
+            className="mx-auto max-w-[520px] text-[14.5px] sm:text-[15.5px] xl:text-[16.5px] leading-[1.65] text-[#4A5769] font-normal mb-8"
           >
-            Building practical software products and technology solutions that help businesses work smarter, operate efficiently and grow.
+            Software, automation and technology services for businesses and institutions.
           </motion.p>
 
           {/* Primary & Secondary CTAs */}
@@ -489,18 +489,18 @@ const Hero = () => {
             className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-3.5 w-full max-w-md mx-auto"
           >
             <Link
-              to="/products"
+              to="/contact"
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#0A2A43] hover:bg-[#113D61] text-white text-[14px] font-medium tracking-[-0.01em] inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_-6px_rgba(10,42,67,0.38),0_2px_6px_-1px_rgba(10,42,67,0.2),inset_0_1px_0_rgba(255,255,255,0.16)] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-6px_rgba(10,42,67,0.44)] active:translate-y-0 transition-all duration-200 whitespace-nowrap"
             >
-              <span>Explore Our Products</span>
+              <span>Discuss Your Requirement</span>
               <ArrowRight size={15} />
             </Link>
 
             <Link
-              to="/contact"
+              to="/services"
               className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/95 hover:bg-white text-[#0A2A43] border border-[#dce3ec] hover:border-[#c6d1de] text-[14px] font-medium tracking-[-0.01em] inline-flex items-center justify-center gap-2 shadow-[0_2px_10px_-2px_rgba(10,42,67,0.06),inset_0_1px_0_rgba(255,255,255,1)] hover:-translate-y-0.5 hover:shadow-[0_8px_18px_-4px_rgba(10,42,67,0.1)] active:translate-y-0 transition-all duration-200 whitespace-nowrap"
             >
-              <span>Discuss Your Requirement</span>
+              <span>Explore Our Services</span>
             </Link>
           </motion.div>
 
